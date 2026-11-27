@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 import { markTermsAcceptancePending, recordTermsAcceptance } from '../lib/terms';
-import { SushiLogoEmblem } from './SushiIcons';
+import ZushyLogo from './public/ZushyLogo';
 import { ArrowLeft, User, Phone, Mail, Lock } from 'lucide-react';
 
 function mapSignupError(message: string): string {
@@ -97,31 +97,31 @@ export default function TrialSignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0C0A08] font-sans text-slate-100">
-      <header className="border-b border-[#2A211A] px-6 h-18 flex items-center shrink-0">
+    <div className="zu-public min-h-screen flex flex-col bg-zu-dark font-public text-zu-cream">
+      <header className="border-b border-zu-line px-6 h-18 flex items-center shrink-0">
         <button onClick={() => setPublicView('landing')} className="flex items-center gap-2.5 cursor-pointer">
-          <SushiLogoEmblem size={34} />
-          <span className="font-display font-extrabold text-[#F5F0EA] tracking-tight text-lg">
-            Zu<span className="text-[#FB923C]">shy</span>
+          <ZushyLogo size={34} className="rounded-xl" />
+          <span className="font-extrabold text-zu-cream tracking-[-0.025em] text-lg">
+            Zu<span className="text-zu-accent-hi">shy</span>
           </span>
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-16 bg-sushi-hero">
+      <main className="flex-1 flex items-center justify-center px-6 py-16 zu-auth-bg">
         <div className="w-full max-w-md">
           <button
             onClick={() => setPublicView('landing')}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#A8A29A] hover:text-[#FB923C] transition-colors mb-6 cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-zu-muted hover:text-zu-accent-hi transition-colors mb-6 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar para o início
           </button>
 
-          <div className="card-sushi p-8 sm:p-10 space-y-6">
+          <div className="zu-auth-card p-8 sm:p-10 space-y-6">
             <div className="space-y-1.5 text-center">
-              <h1 className="text-2xl font-display font-extrabold text-[#F5F0EA]">Comece seu teste grátis</h1>
-              <p className="text-xs text-[#A8A29A]">7 dias grátis, sem compromisso. Cancele quando quiser.</p>
-              <p className="text-[11px] text-[#A8A29A]">Cartão necessário para iniciar — você só é cobrado após os 7 dias.</p>
+              <h1 className="text-2xl font-extrabold text-zu-cream">Comece seu teste grátis</h1>
+              <p className="text-xs text-zu-muted">7 dias grátis, sem compromisso. Cancele quando quiser.</p>
+              <p className="text-[11px] text-zu-muted">Cartão necessário para iniciar — você só é cobrado após os 7 dias.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -132,25 +132,25 @@ export default function TrialSignupPage() {
               )}
 
               <div className="space-y-1.5">
-                <label htmlFor="trial-name" className="text-xs font-semibold text-[#A8A29A]">Nome completo</label>
+                <label htmlFor="trial-name" className="text-xs font-semibold text-zu-muted">Nome completo</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="trial-name"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Seu nome completo"
-                    className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                    className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                   />
                 </div>
                 {errors.fullName && <p className="text-[11px] text-red-400 font-medium">{errors.fullName}</p>}
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="trial-phone" className="text-xs font-semibold text-[#A8A29A]">Telefone</label>
+                <label htmlFor="trial-phone" className="text-xs font-semibold text-zu-muted">Telefone</label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="trial-phone"
                     type="tel"
@@ -158,39 +158,39 @@ export default function TrialSignupPage() {
                     value={phone}
                     onChange={(e) => setPhone(formatBRPhone(e.target.value))}
                     placeholder="(11) 91234-5678"
-                    className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                    className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                   />
                 </div>
                 {errors.phone && <p className="text-[11px] text-red-400 font-medium">{errors.phone}</p>}
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="trial-email" className="text-xs font-semibold text-[#A8A29A]">E-mail</label>
+                <label htmlFor="trial-email" className="text-xs font-semibold text-zu-muted">E-mail</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="trial-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seuemail@gmail.com"
-                    className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                    className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                   />
                 </div>
                 {errors.email && <p className="text-[11px] text-red-400 font-medium">{errors.email}</p>}
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="trial-password" className="text-xs font-semibold text-[#A8A29A]">Senha</label>
+                <label htmlFor="trial-password" className="text-xs font-semibold text-zu-muted">Senha</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="trial-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Crie uma senha"
-                    className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                    className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                   />
                 </div>
                 {errors.password && <p className="text-[11px] text-red-400 font-medium">{errors.password}</p>}
@@ -202,15 +202,15 @@ export default function TrialSignupPage() {
                   type="checkbox"
                   checked={acceptedTerms}
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 shrink-0 accent-[#F97316] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 shrink-0 accent-[#C2410C] cursor-pointer"
                 />
-                <label htmlFor="trial-terms" className="text-xs text-[#A8A29A] leading-relaxed cursor-pointer">
+                <label htmlFor="trial-terms" className="text-xs text-zu-muted leading-relaxed cursor-pointer">
                   Li e aceito os{' '}
-                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="text-[#FB923C] font-semibold hover:underline">
+                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="text-zu-accent-hi font-semibold hover:underline">
                     Termos de Uso
                   </a>{' '}
                   e a{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-[#FB923C] font-semibold hover:underline">
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-zu-accent-hi font-semibold hover:underline">
                     Política de Privacidade
                   </a>
                 </label>
@@ -219,17 +219,17 @@ export default function TrialSignupPage() {
               <button
                 type="submit"
                 disabled={loading || !acceptedTerms}
-                className="w-full py-3 btn-sushi-primary text-white text-sm font-bold cursor-pointer hover:scale-[1.02] transition-transform disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                className="w-full py-3 zu-btn-primary text-white text-sm font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? 'Abrindo pagamento...' : 'Continuar para o pagamento'}
               </button>
             </form>
 
-            <p className="text-center text-xs text-[#A8A29A]">
+            <p className="text-center text-xs text-zu-muted">
               Já tem conta?{' '}
               <button
                 onClick={() => setPublicView('login')}
-                className="text-[#FB923C] font-semibold hover:underline cursor-pointer"
+                className="text-zu-accent-hi font-semibold hover:underline cursor-pointer"
               >
                 Fazer login
               </button>

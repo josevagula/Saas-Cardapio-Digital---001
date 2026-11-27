@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -29,6 +29,73 @@
   --color-emerald-500: #F97316;
   --color-emerald-600: #EA580C;
   --color-emerald-700: #C2410C;
+
+  /* Site público (landing, login, cadastro, cardápio): novo design de 2026-11.
+     O painel continua com as cores e a fonte acima. */
+  --font-public: "Manrope", system-ui, sans-serif;
+  --color-zu-ink: #1C120E;        /* texto principal (fundo claro) e card escuro */
+  --color-zu-ink-2: #4A3B34;      /* texto secundário */
+  --color-zu-ink-3: #6B5A51;      /* texto terciário */
+  --color-zu-cream: #FBF7F3;      /* fundo claro */
+  --color-zu-dark: #140D0A;       /* fundo escuro (CTA, rodapé, login) */
+  --color-zu-line: #3A2A22;       /* bordas no escuro */
+  --color-zu-line-light: #EADFD8; /* bordas no claro */
+  --color-zu-muted: #C9B5AA;      /* texto secundário no escuro */
+  --color-zu-accent: #C2410C;     /* laranja principal */
+  --color-zu-accent-hi: #F0682A;  /* laranja de destaque / hover */
+}
+
+/* Login e cadastro (novo design) */
+.zu-auth-bg {
+  background: radial-gradient(circle at 50% 0, #2A150A, #140D0A 75%);
+}
+.zu-auth-card {
+  background-color: #1C120E;
+  border: 1px solid #3A2A22;
+  border-radius: 14px;
+}
+.zu-input {
+  height: 42px;
+  background-color: #140D0A;
+  border: 1px solid #3A2A22;
+  border-radius: 10px;
+  color: #FBF7F3;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.zu-input::placeholder {
+  color: #9A867B;
+}
+.zu-input:focus {
+  border-color: #F0682A;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(240, 104, 42, 0.25);
+}
+.zu-btn-primary {
+  min-height: 44px;
+  background-color: #C2410C;
+  color: #FFFFFF;
+  font-weight: 800;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.35);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.zu-btn-primary:hover:not(:disabled) {
+  background-color: #A93A0B;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.45);
+}
+
+/* Seleção de texto e foco do site público */
+.zu-public ::selection {
+  background: #F0682A;
+  color: #140D0A;
+}
+.zu-public a:focus-visible,
+.zu-public button:focus-visible,
+.zu-public input:focus-visible,
+.zu-public summary:focus-visible,
+.zu-public [role="button"]:focus-visible {
+  outline: 3px solid #F0682A;
+  outline-offset: 3px;
 }
 
 /* Custom scrollbar styling for dark sushi theme */

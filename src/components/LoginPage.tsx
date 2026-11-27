@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
-import { SushiLogoEmblem } from './SushiIcons';
+import ZushyLogo from './public/ZushyLogo';
 import { ArrowLeft, Mail, Lock, KeyRound } from 'lucide-react';
 
 function getErrorMessage(error: unknown, fallback: string): string {
@@ -233,31 +233,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0C0A08] font-sans text-slate-100">
-      <header className="border-b border-[#2A211A] px-6 h-18 flex items-center shrink-0">
+    <div className="zu-public min-h-screen flex flex-col bg-zu-dark font-public text-zu-cream">
+      <header className="border-b border-zu-line px-6 h-18 flex items-center shrink-0">
         <button onClick={() => setPublicView('landing')} className="flex items-center gap-2.5 cursor-pointer">
-          <SushiLogoEmblem size={34} />
-          <span className="font-display font-extrabold text-[#F5F0EA] tracking-tight text-lg">
-            Zu<span className="text-[#FB923C]">shy</span>
+          <ZushyLogo size={34} className="rounded-xl" />
+          <span className="font-extrabold text-zu-cream tracking-[-0.025em] text-lg">
+            Zu<span className="text-zu-accent-hi">shy</span>
           </span>
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-16 bg-sushi-hero">
+      <main className="flex-1 flex items-center justify-center px-6 py-16 zu-auth-bg">
         <div className="w-full max-w-md">
           <button
             onClick={() => setPublicView('landing')}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#A8A29A] hover:text-[#FB923C] transition-colors mb-6 cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-zu-muted hover:text-zu-accent-hi transition-colors mb-6 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar para o início
           </button>
 
           {step === 'login' && (
-            <div className="card-sushi p-8 sm:p-10 space-y-6">
+            <div className="zu-auth-card p-8 sm:p-10 space-y-6">
               <div className="space-y-1.5 text-center">
-                <h1 className="text-2xl font-display font-extrabold text-[#F5F0EA]">Entrar na sua conta</h1>
-                <p className="text-xs text-[#A8A29A]">Acesse o painel do seu cardápio digital.</p>
+                <h1 className="text-2xl font-extrabold text-zu-cream">Entrar na sua conta</h1>
+                <p className="text-xs text-zu-muted">Acesse o painel do seu cardápio digital.</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -268,32 +268,32 @@ export default function LoginPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="login-email" className="text-xs font-semibold text-[#A8A29A]">E-mail</label>
+                  <label htmlFor="login-email" className="text-xs font-semibold text-zu-muted">E-mail</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="login-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seuemail@exemplo.com"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                     />
                   </div>
                   {errors.email && <p className="text-[11px] text-red-400 font-medium">{errors.email}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="login-password" className="text-xs font-semibold text-[#A8A29A]">Senha</label>
+                  <label htmlFor="login-password" className="text-xs font-semibold text-zu-muted">Senha</label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="login-password"
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                     />
                   </div>
                   {errors.password && <p className="text-[11px] text-red-400 font-medium">{errors.password}</p>}
@@ -303,7 +303,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={openForgotPassword}
-                    className="text-xs font-semibold text-[#FB923C] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-zu-accent-hi hover:underline cursor-pointer"
                   >
                     Esqueci minha senha
                   </button>
@@ -312,17 +312,17 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 btn-sushi-primary text-white text-sm font-bold cursor-pointer hover:scale-[1.02] transition-transform disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full py-3 zu-btn-primary text-white text-sm font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Entrando...' : 'Entrar'}
                 </button>
               </form>
 
-              <p className="text-center text-xs text-[#A8A29A]">
+              <p className="text-center text-xs text-zu-muted">
                 Ainda não tem conta?{' '}
                 <button
                   onClick={() => setPublicView('trial')}
-                  className="text-[#FB923C] font-semibold hover:underline cursor-pointer"
+                  className="text-zu-accent-hi font-semibold hover:underline cursor-pointer"
                 >
                   Experimente 7 dias grátis
                 </button>
@@ -331,10 +331,10 @@ export default function LoginPage() {
           )}
 
           {step === 'forgot-request' && (
-            <div className="card-sushi p-8 sm:p-10 space-y-6">
+            <div className="zu-auth-card p-8 sm:p-10 space-y-6">
               <div className="space-y-1.5 text-center">
-                <h1 className="text-2xl font-display font-extrabold text-[#F5F0EA]">Recuperar senha</h1>
-                <p className="text-xs text-[#A8A29A]">Informe seu e-mail para receber um código de verificação de 8 dígitos.</p>
+                <h1 className="text-2xl font-extrabold text-zu-cream">Recuperar senha</h1>
+                <p className="text-xs text-zu-muted">Informe seu e-mail para receber um código de verificação de 8 dígitos.</p>
               </div>
 
               <form onSubmit={handleSendCode} className="space-y-5" noValidate>
@@ -345,16 +345,16 @@ export default function LoginPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="forgot-email" className="text-xs font-semibold text-[#A8A29A]">E-mail</label>
+                  <label htmlFor="forgot-email" className="text-xs font-semibold text-zu-muted">E-mail</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="forgot-email"
                       type="email"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       placeholder="seuemail@exemplo.com"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                     />
                   </div>
                   {forgotEmailError && <p className="text-[11px] text-red-400 font-medium">{forgotEmailError}</p>}
@@ -363,14 +363,14 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="w-full py-3 btn-sushi-primary text-white text-sm font-bold cursor-pointer hover:scale-[1.02] transition-transform disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full py-3 zu-btn-primary text-white text-sm font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {forgotLoading ? 'Enviando...' : 'Enviar código'}
                 </button>
               </form>
 
-              <p className="text-center text-xs text-[#A8A29A]">
-                <button onClick={backToLogin} className="text-[#FB923C] font-semibold hover:underline cursor-pointer">
+              <p className="text-center text-xs text-zu-muted">
+                <button onClick={backToLogin} className="text-zu-accent-hi font-semibold hover:underline cursor-pointer">
                   Voltar para o login
                 </button>
               </p>
@@ -378,11 +378,11 @@ export default function LoginPage() {
           )}
 
           {step === 'forgot-reset' && (
-            <div className="card-sushi p-8 sm:p-10 space-y-6">
+            <div className="zu-auth-card p-8 sm:p-10 space-y-6">
               <div className="space-y-1.5 text-center">
-                <h1 className="text-2xl font-display font-extrabold text-[#F5F0EA]">Digite o código</h1>
-                <p className="text-xs text-[#A8A29A]">
-                  Enviamos um código de 8 dígitos para <span className="text-[#F5F0EA] font-semibold">{forgotEmail}</span>.
+                <h1 className="text-2xl font-extrabold text-zu-cream">Digite o código</h1>
+                <p className="text-xs text-zu-muted">
+                  Enviamos um código de 8 dígitos para <span className="text-zu-cream font-semibold">{forgotEmail}</span>.
                 </p>
               </div>
 
@@ -399,9 +399,9 @@ export default function LoginPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="otp-code" className="text-xs font-semibold text-[#A8A29A]">Código de verificação</label>
+                  <label htmlFor="otp-code" className="text-xs font-semibold text-zu-muted">Código de verificação</label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <KeyRound className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="otp-code"
                       type="text"
@@ -411,40 +411,40 @@ export default function LoginPage() {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 8))}
                       placeholder="00000000"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm tracking-[0.3em]"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm tracking-[0.3em]"
                     />
                   </div>
-                  <p className="text-[11px] text-[#A8A29A]">Use o código do e-mail mais recente que você recebeu.</p>
+                  <p className="text-[11px] text-zu-muted">Use o código do e-mail mais recente que você recebeu.</p>
                   {resetErrors.otp && <p className="text-[11px] text-red-400 font-medium">{resetErrors.otp}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="new-password" className="text-xs font-semibold text-[#A8A29A]">Nova senha</label>
+                  <label htmlFor="new-password" className="text-xs font-semibold text-zu-muted">Nova senha</label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="new-password"
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                     />
                   </div>
                   {resetErrors.newPassword && <p className="text-[11px] text-red-400 font-medium">{resetErrors.newPassword}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="confirm-password" className="text-xs font-semibold text-[#A8A29A]">Confirmar nova senha</label>
+                  <label htmlFor="confirm-password" className="text-xs font-semibold text-zu-muted">Confirmar nova senha</label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#A8A29A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-zu-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="confirm-password"
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="input-sushi w-full pl-9 pr-3 py-2.5 text-sm"
+                      className="zu-input w-full pl-9 pr-3 py-2.5 text-sm"
                     />
                   </div>
                   {resetErrors.confirmPassword && <p className="text-[11px] text-red-400 font-medium">{resetErrors.confirmPassword}</p>}
@@ -453,14 +453,14 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="w-full py-3 btn-sushi-primary text-white text-sm font-bold cursor-pointer hover:scale-[1.02] transition-transform disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full py-3 zu-btn-primary text-white text-sm font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {resetLoading ? 'Redefinindo...' : 'Redefinir senha'}
                 </button>
               </form>
 
               <div className="flex items-center justify-between text-xs">
-                <button onClick={backToLogin} className="text-[#A8A29A] font-semibold hover:text-[#FB923C] transition-colors cursor-pointer">
+                <button onClick={backToLogin} className="text-zu-muted font-semibold hover:text-zu-accent-hi transition-colors cursor-pointer">
                   Voltar para o login
                 </button>
                 <button
@@ -468,8 +468,8 @@ export default function LoginPage() {
                   disabled={forgotLoading || resendCooldown > 0}
                   className={`font-semibold cursor-pointer disabled:cursor-not-allowed ${
                     forgotLoading || resendCooldown > 0
-                      ? 'text-[#6B6259]'
-                      : 'text-[#FB923C] hover:underline'
+                      ? 'text-[#9A867B]'
+                      : 'text-zu-accent-hi hover:underline'
                   }`}
                 >
                   {resendCooldown > 0 ? `Reenviar código (${resendCooldown}s)` : 'Reenviar código'}
