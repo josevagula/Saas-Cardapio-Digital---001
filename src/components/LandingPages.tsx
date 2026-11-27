@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import WhatsAppFloatingButton, { SUPPORT_WHATSAPP_URL } from './WhatsAppFloatingButton';
 import ZushyLogo, { publicImg } from './public/ZushyLogo';
 import Seigaiha from './public/Seigaiha';
-import { Check, Plus, Menu, X, ChevronRight, LayoutDashboard } from 'lucide-react';
+import { Check, Plus, Menu, X, ChevronRight, LayoutDashboard, Wallet, ShoppingBag, TrendingUp, Bell } from 'lucide-react';
 
 // Landing no novo design (handoff de 2026-11): hero laranja com seigaiha,
 // fundo claro, CTA e rodapé escuros. Textos e ações são os do site.
@@ -29,14 +29,26 @@ const BAR_CYCLE_SECONDS = [4.2, 4.8, 3.9, 4.6, 4.0, 5.0, 3.6];
 function LiveRevenueBars() {
   const reduceMotion = useReducedMotion();
   return (
-    <div className="flex items-end gap-2 h-[100px] mt-3">
+    <div className="relative mt-4">
+      {/* Linhas de grade tracejadas atrás das barras */}
+      <div className="absolute inset-x-0 top-0 bottom-5 flex flex-col justify-between pointer-events-none" aria-hidden="true">
+        {[0, 1, 2, 3].map((n) => (
+          <div key={n} className="border-t border-dashed border-[#EADFD8]" />
+        ))}
+      </div>
+      <div className="relative flex items-end gap-2 sm:gap-2.5 h-[128px]">
       {BAR_HEIGHTS.map((h, i) => (
         <div key={BAR_DAYS[i]} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5">
+          {i === 5 && (
+            <span className="mb-1.5 whitespace-nowrap rounded-md bg-zu-ink text-white text-[10px] font-bold px-1.5 py-0.5 shadow-md">
+              R$ 3.920
+            </span>
+          )}
           <motion.div
-            className="w-full rounded-t-lg"
+            className="w-full rounded-t-md"
             style={{
-              height: h * 0.8,
-              background: i === 5 ? `linear-gradient(to top, #C2410C, ${ACCENT}, #F97316)` : '#F1D5C8',
+              height: h * 0.85,
+              background: i === 5 ? `linear-gradient(to top, #C2410C, ${ACCENT} 55%, #FB923C)` : 'linear-gradient(to top, #F6DCCD, #FBE9DF)',
               originY: 1,
               scaleY: reduceMotion ? 1 : Math.max(15, h - BAR_SWING) / h,
             }}
@@ -49,10 +61,33 @@ function LiveRevenueBars() {
               delay: i * 0.2,
             }}
           />
-          <span className="text-[9px] font-mono text-zu-ink-3">{BAR_DAYS[i]}</span>
+          <span className={`text-[9px] font-mono ${i === 5 ? 'font-bold text-zu-ink' : 'text-zu-ink-3'}`}>{BAR_DAYS[i]}</span>
         </div>
       ))}
+      </div>
     </div>
+  );
+}
+
+// Aviso de "novo pedido" que entra e sai sobre o canto do mini painel.
+function NewOrderToast() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="absolute z-10 -bottom-5 left-3 sm:-left-6 flex items-center gap-3 rounded-xl bg-white text-zu-ink pl-2.5 pr-4 py-2.5 shadow-[0_16px_36px_rgba(40,15,5,0.28)] border border-zu-line-light"
+      initial={{ opacity: 0, y: 12 }}
+      animate={reduceMotion ? { opacity: 1, y: 0 } : { opacity: [0, 1, 1, 0], y: [12, 0, 0, 12] }}
+      transition={reduceMotion ? { delay: 1 } : { duration: 8, times: [0, 0.06, 0.94, 1], repeat: Infinity, repeatDelay: 1, delay: 1.2 }}
+    >
+      <span className="w-9 h-9 rounded-lg flex items-center justify-center text-white" style={{ background: ACCENT }}>
+        <Bell className="w-4 h-4" />
+      </span>
+      <span className="leading-tight">
+        <span className="block text-[12px] font-extrabold">Novo pedido #42</span>
+        <span className="block text-[11px] text-zu-ink-3">Combo Sashimi · R$ 86,90</span>
+      </span>
+    </motion.div>
   );
 }
 
@@ -74,6 +109,13 @@ export default function LandingPages() {
     { label: 'Preços', href: '#precos' },
     { label: 'Perguntas', href: '#faq' },
   ];
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   React.useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
@@ -173,19 +215,21 @@ export default function LandingPages() {
 
   return (
     <div className="zu-public flex-1 bg-zu-cream font-public text-zu-ink overflow-x-clip" id="sushi-landing-page">
-      {/* HERO */}
-      <section id="topo" className="relative text-white px-6 pb-44 sm:pb-56 lg:pb-60" style={{ background: ACCENT }}>
-        <Seigaiha fill={ACCENT} />
-        <div className="relative z-10 max-w-[1120px] mx-auto">
-          <header className="relative flex items-center justify-between gap-3 py-5 sm:py-6 border-b border-white/30">
-            <a href="#topo" className="flex items-center gap-3 min-h-11 text-2xl font-extrabold tracking-[-0.02em]">
-              <ZushyLogo size={44} className="rounded-[11px] ring-2 ring-white" />
-              Zushy
+      {/* BARRA DO TOPO: fixa ao rolar, com todas as opções; encolhe depois do início da página. */}
+      <header
+        className={`sticky top-0 z-50 text-white backdrop-blur-md border-b transition-[background-color,box-shadow] duration-300 ${
+          scrolled ? 'bg-zu-dark/95 border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.25)]' : 'bg-zu-dark border-white/5'
+        }`}
+      >
+        <div className={`relative max-w-[1120px] mx-auto px-6 flex items-center justify-between gap-3 transition-[height] duration-300 ${scrolled ? 'h-16' : 'h-[76px]'}`}>
+            <a href="#topo" className="flex items-center gap-2.5 min-h-11 text-xl font-extrabold tracking-[-0.02em]">
+              <ZushyLogo size={36} className="rounded-[9px]" />
+              <span>Zu<span className="text-zu-accent-hi">shy</span></span>
             </a>
 
-            <nav aria-label="Menu principal" className="hidden lg:flex items-center gap-2 text-[15px] font-semibold">
+            <nav aria-label="Menu principal" className="hidden lg:flex items-center gap-1 text-sm font-bold">
               {navLinks.map((l) => (
-                <a key={l.href} href={l.href} className="min-h-11 flex items-center px-3.5 hover:underline underline-offset-[6px]">
+                <a key={l.href} href={l.href} className="min-h-11 flex items-center px-4 rounded-lg text-white/85 hover:text-white hover:bg-white/5 transition-colors">
                   {l.label}
                 </a>
               ))}
@@ -195,16 +239,17 @@ export default function LandingPages() {
               <button
                 type="button"
                 onClick={handleGoToLogin}
-                className="hidden lg:flex min-h-11 items-center px-3.5 text-[15px] font-semibold hover:underline underline-offset-[6px] cursor-pointer"
+                className="hidden lg:flex min-h-11 items-center px-4 rounded-lg text-sm font-bold text-white/85 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Login
               </button>
               <button
                 type="button"
                 onClick={handleGoToTrial}
-                className="min-h-11 flex items-center px-4 sm:px-5 rounded-[10px] bg-white text-zu-ink text-[15px] font-bold hover:bg-zu-cream transition-colors cursor-pointer"
+                className="zu-btn-primary min-h-11 flex items-center gap-1.5 px-4 sm:px-5 !rounded-[10px] text-sm cursor-pointer"
               >
                 7 dias grátis
+                <ChevronRight className="w-4 h-4 hidden sm:block" />
               </button>
               <button
                 type="button"
@@ -212,7 +257,7 @@ export default function LandingPages() {
                 aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
                 aria-expanded={menuOpen}
                 aria-controls="landing-mobile-menu"
-                className="lg:hidden w-11 h-11 flex items-center justify-center rounded-[10px] border border-white/50 hover:bg-white/10 transition-colors cursor-pointer"
+                className="lg:hidden w-11 h-11 flex items-center justify-center rounded-[10px] border border-white/20 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -222,7 +267,7 @@ export default function LandingPages() {
               <nav
                 id="landing-mobile-menu"
                 aria-label="Menu principal"
-                className="lg:hidden absolute right-0 left-0 top-full mt-2 z-30 rounded-2xl bg-zu-dark text-zu-cream shadow-2xl shadow-black/40 overflow-hidden"
+                className="lg:hidden absolute right-6 left-6 top-full mt-2 z-30 rounded-2xl bg-zu-dark border border-white/10 text-zu-cream shadow-2xl shadow-black/40 overflow-hidden"
               >
                 <ul className="py-2">
                   {navLinks.map((l) => (
@@ -248,8 +293,13 @@ export default function LandingPages() {
                 </ul>
               </nav>
             )}
-          </header>
+        </div>
+      </header>
 
+      {/* HERO */}
+      <section id="topo" className="relative text-white px-6 pb-44 sm:pb-56 lg:pb-60" style={{ background: ACCENT }}>
+        <Seigaiha fill={ACCENT} />
+        <div className="relative z-10 max-w-[1120px] mx-auto">
           {/* Espaços e tamanhos de letra seguem o hero do site anterior
               (título 60px em duas linhas, texto 16px, botões compactos). */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-12 sm:pt-16 lg:pt-20">
@@ -290,7 +340,7 @@ export default function LandingPages() {
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.15, ease: [0.21, 0.47, 0.32, 0.98] }}
-              className="lg:col-span-5 min-w-0"
+              className="lg:col-span-5 min-w-0 relative"
             >
               <div
                 role="button"
@@ -313,27 +363,52 @@ export default function LandingPages() {
                     <span className="w-2.5 h-2.5 rounded-full" style={{ background: ACCENT }} />
                     <span className="text-[10px] font-mono text-zu-ink-3 ml-2 truncate">zushy.com/dashboard</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold bg-[#FDEBDD] text-[#9A3412] px-2 py-0.5 rounded-full border border-[#F6C9AE]">
-                    ON-LINE
-                  </span>
                 </div>
                 <div className="bg-white text-zu-ink p-4 sm:p-5 rounded-xl space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-extrabold tracking-[-0.01em]">Visão geral</span>
+                    <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#14733A] bg-[#E8F6EE] px-2 py-1 rounded-full">
+                      <span className="relative flex w-1.5 h-1.5">
+                        <span className="absolute inset-0 rounded-full bg-[#1FAA59] animate-ping opacity-75" />
+                        <span className="relative w-1.5 h-1.5 rounded-full bg-[#1FAA59]" />
+                      </span>
+                      HOJE · AO VIVO
+                    </span>
+                  </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-zu-cream p-3 rounded-xl border border-zu-line-light">
-                      <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold">Faturamento hoje</span>
-                      <p className="text-base sm:text-lg font-extrabold mt-0.5 tracking-[-0.01em]">R$ 2.480,00</p>
+                    <div className="bg-zu-cream p-3 sm:p-3.5 rounded-xl border border-zu-line-light">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-md bg-[#FDEBDD] flex items-center justify-center" style={{ color: ACCENT }}>
+                          <Wallet className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold truncate">Faturamento</span>
+                      </div>
+                      <p className="text-lg sm:text-xl font-extrabold mt-2 tracking-[-0.02em]">R$ 2.480,00</p>
+                      <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-[#14733A]">
+                        <TrendingUp className="w-3 h-3" /> 18% vs ontem
+                      </span>
                     </div>
-                    <div className="bg-zu-cream p-3 rounded-xl border border-zu-line-light">
-                      <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold">Pedidos</span>
-                      <p className="text-base sm:text-lg font-extrabold mt-0.5 tracking-[-0.01em]" style={{ color: ACCENT }}>14 em preparo</p>
+                    <div className="bg-zu-cream p-3 sm:p-3.5 rounded-xl border border-zu-line-light">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-md bg-[#FDEBDD] flex items-center justify-center" style={{ color: ACCENT }}>
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold truncate">Pedidos</span>
+                      </div>
+                      <p className="text-lg sm:text-xl font-extrabold mt-2 tracking-[-0.02em]">14</p>
+                      <span className="inline-block mt-1 text-[10px] font-bold" style={{ color: ACCENT }}>em preparo agora</span>
                     </div>
                   </div>
-                  <div className="bg-zu-cream p-4 rounded-xl border border-zu-line-light">
-                    <span className="text-xs font-bold">Faturamento da semana</span>
+                  <div className="bg-zu-cream p-3.5 sm:p-4 rounded-xl border border-zu-line-light">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs font-bold">Faturamento da semana</span>
+                      <span className="text-sm font-extrabold tracking-[-0.01em]">R$ 14.320</span>
+                    </div>
                     <LiveRevenueBars />
                   </div>
                 </div>
               </div>
+              <NewOrderToast />
             </motion.div>
           </div>
         </div>
@@ -353,7 +428,7 @@ export default function LandingPages() {
       </section>
 
       {/* RECURSOS */}
-      <section id="recursos" className="px-6 pt-24 sm:pt-32 pb-16 sm:pb-20 scroll-mt-4">
+      <section id="recursos" className="px-6 pt-24 sm:pt-32 pb-16 sm:pb-20 scroll-mt-16">
         <div className="max-w-[1120px] mx-auto">
           <motion.div {...reveal} className="text-center">
             <span className="text-xs font-bold tracking-[0.14em]" style={{ color: ACCENT }}>RECURSOS PREMIUM</span>
@@ -433,7 +508,7 @@ export default function LandingPages() {
       </section>
 
       {/* PREÇOS */}
-      <section id="precos" className="px-6 py-20 sm:py-24 scroll-mt-4">
+      <section id="precos" className="px-6 py-20 sm:py-24 scroll-mt-16">
         <div className="max-w-[1120px] mx-auto text-center">
           <motion.div {...reveal}>
             <span className="text-xs font-bold tracking-[0.14em]" style={{ color: ACCENT }}>PLANOS E PREÇOS</span>
@@ -473,7 +548,7 @@ export default function LandingPages() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="px-6 pb-24 sm:pb-28 scroll-mt-4">
+      <section id="faq" className="px-6 pb-24 sm:pb-28 scroll-mt-16">
         <div className="max-w-[760px] mx-auto">
           <motion.h2 {...reveal} className="text-[34px] sm:text-[44px] leading-[1.1] font-extrabold tracking-[-0.03em] text-center">
             Perguntas Frequentes
