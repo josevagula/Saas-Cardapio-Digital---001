@@ -554,15 +554,15 @@ export default function PublicMenuPage() {
   };
 
   return (
-    <div className={`flex-1 flex flex-col min-h-screen font-sans selection:bg-[#FF6A00] selection:text-white ${t('bg-[#0A0A0A] text-white', 'bg-white text-[#1A1A1A]')}`} id="sushi-public-menu">
+    <div className={`flex-1 flex flex-col min-h-screen selection:bg-[#FF6A00] selection:text-white ${t('font-sans', 'font-public')} ${t('bg-[#0A0A0A] text-white', 'bg-[#FBF7F3] text-[#1C120E]')}`} id="sushi-public-menu">
 
       {/* ==================== 1. STICKY TOP NAVBAR ==================== */}
-      <header className={`py-2.5 px-3.5 sm:py-3 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 backdrop-blur-md ${t('border-b border-[#22201D] bg-[#0F0D0B]/95', 'border-b border-[#E5E5E5] bg-white/95')}`}>
+      <header className={`py-2.5 px-3.5 sm:py-3 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 backdrop-blur-md ${t('border-b border-[#22201D] bg-[#0F0D0B]/95', 'border-b border-[#EADFD8] bg-[#FBF7F3]/95')}`}>
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           {!isPublicLink && (
             <button
               onClick={handleHeaderBack}
-              className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors shrink-0 cursor-pointer ${t('border-[#262626] text-[#D1D5DB] hover:text-white hover:bg-[#181512]', 'border-[#E5E5E5] text-[#4B5563] hover:text-[#1A1A1A] hover:bg-[#F3F4F6]')}`}
+              className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors shrink-0 cursor-pointer ${t('border-[#262626] text-[#D1D5DB] hover:text-white hover:bg-[#181512]', 'border-[#EADFD8] text-[#4A3B34] hover:text-[#1C120E] hover:bg-[#F5EDE7]')}`}
               title="Voltar"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -571,13 +571,13 @@ export default function PublicMenuPage() {
           <img
             src={visualConfig.logoUrl}
             alt={visualConfig.establishmentName}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border shrink-0 ${t('border-[#262626]', 'border-[#E5E5E5]')}`}
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border shrink-0 ${t('border-[#262626]', 'border-[#EADFD8]')}`}
           />
           <div className="min-w-0 leading-tight">
-            <p className={`font-display font-black text-sm sm:text-base tracking-tight uppercase truncate ${t('text-white', 'text-[#1A1A1A]')}`}>
+            <p className={`font-display font-black text-sm sm:text-base tracking-tight uppercase truncate ${t('text-white', 'text-[#1C120E]')}`}>
               {visualConfig.establishmentName}
             </p>
-            <p className={`text-[10px] sm:text-[11px] font-mono font-semibold tracking-wide truncate ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
+            <p className={`text-[10px] sm:text-[11px] font-mono font-semibold tracking-wide truncate ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
               DELIVERY • CARDÁPIO DIGITAL
             </p>
           </div>
@@ -777,7 +777,7 @@ export default function PublicMenuPage() {
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-2">
 
             <div className={`flex-1 overflow-x-auto scrollbar-none ${
-              isKomyCategoryStyle ? `rounded-full p-1.5 ${t('bg-black', 'bg-[#F3F4F6]')}` : 'pb-2'
+              isKomyCategoryStyle ? `rounded-full p-1.5 ${t('bg-black', 'bg-[#F5EDE7]')}` : 'pb-2'
             }`}>
               <div className="flex gap-2.5 w-fit min-w-full sm:min-w-0">
                 <button
@@ -787,12 +787,12 @@ export default function PublicMenuPage() {
                       ? `px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                           activeCategory === 'all'
                             ? 'bg-[#FF6A00] text-black shadow-md'
-                            : t('bg-transparent text-[#9CA3AF] hover:text-white', 'bg-transparent text-[#6B7280] hover:text-[#1A1A1A]')
+                            : t('bg-transparent text-[#9CA3AF] hover:text-white', 'bg-transparent text-[#6B5A51] hover:text-[#1C120E]')
                         }`
                       : `px-4 py-2 rounded-full text-xs font-black whitespace-nowrap transition-all cursor-pointer ${
                           activeCategory === 'all'
                             ? 'bg-[#FF6A00] text-white shadow-md'
-                            : t('bg-black border border-[#262626] hover:bg-[#1F1F1F] text-[#9CA3AF] hover:text-white', 'bg-white border border-[#E5E5E5] hover:bg-[#F3F4F6] text-[#6B7280] hover:text-[#1A1A1A]')
+                            : t('bg-black border border-[#262626] hover:bg-[#1F1F1F] text-[#9CA3AF] hover:text-white', 'bg-white border border-[#EADFD8] hover:bg-[#F5EDE7] text-[#6B5A51] hover:text-[#1C120E]')
                         }`
                   }
                 >
@@ -810,12 +810,12 @@ export default function PublicMenuPage() {
                           ? `px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 ${
                               isActive
                                 ? 'bg-[#FF6A00] text-black font-black shadow-md'
-                                : t('bg-transparent text-[#9CA3AF] hover:text-white', 'bg-transparent text-[#6B7280] hover:text-[#1A1A1A]')
+                                : t('bg-transparent text-[#9CA3AF] hover:text-white', 'bg-transparent text-[#6B5A51] hover:text-[#1C120E]')
                             }`
                           : `px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 ${
                               isActive
                                 ? 'bg-[#FF6A00] text-white font-black shadow-md'
-                                : t('bg-black border border-[#262626] hover:bg-[#1F1F1F] text-[#9CA3AF] hover:text-white', 'bg-white border border-[#E5E5E5] hover:bg-[#F3F4F6] text-[#6B7280] hover:text-[#1A1A1A]')
+                                : t('bg-black border border-[#262626] hover:bg-[#1F1F1F] text-[#9CA3AF] hover:text-white', 'bg-white border border-[#EADFD8] hover:bg-[#F5EDE7] text-[#6B5A51] hover:text-[#1C120E]')
                             }`
                       }
                     >
@@ -834,7 +834,7 @@ export default function PublicMenuPage() {
                 placeholder="Pesquisar sushis, temakis, hots..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 text-xs rounded-2xl placeholder-[#9CA3AF] focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-black text-white border border-[#262626]', 'bg-white text-[#1A1A1A] border border-[#E5E5E5]')}`}
+                className={`w-full pl-10 pr-4 py-2 text-xs rounded-2xl placeholder-[#9CA3AF] focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-black text-white border border-[#262626]', 'bg-white text-[#1C120E] border border-[#EADFD8]')}`}
               />
             </div>
           </div>
@@ -848,9 +848,9 @@ export default function PublicMenuPage() {
                 <div
                   key={p.id}
                   onClick={() => handleOpenProduct(p)}
-                  className={`rounded-2xl overflow-hidden hover:border-[#FF6A00]/60 transition-all flex flex-col justify-between group shadow-lg cursor-pointer ${t('bg-black border border-[#262626]', 'bg-white border border-[#E5E5E5]')}`}
+                  className={`rounded-2xl overflow-hidden hover:border-[#FF6A00]/60 transition-all flex flex-col justify-between group shadow-lg cursor-pointer ${t('bg-black border border-[#262626]', 'bg-white border border-[#EADFD8]')}`}
                 >
-                  <div className={`relative h-48 w-full overflow-hidden ${t('bg-[#0A0A0A]', 'bg-[#F3F4F6]')}`}>
+                  <div className={`relative h-48 w-full overflow-hidden ${t('bg-[#0A0A0A]', 'bg-[#F5EDE7]')}`}>
                     <img 
                       src={p.imageUrl} 
                       alt={p.name} 
@@ -877,15 +877,15 @@ export default function PublicMenuPage() {
 
                   <div className="p-4.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className={`font-bold text-base group-hover:text-[#FF6A00] transition-colors leading-snug ${t('text-white', 'text-[#1A1A1A]')}`}>
+                      <h4 className={`font-bold text-base group-hover:text-[#FF6A00] transition-colors leading-snug ${t('text-white', 'text-[#1C120E]')}`}>
                         {p.name}
                       </h4>
-                      <p className={`text-xs line-clamp-2 mt-1.5 leading-relaxed font-normal ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
+                      <p className={`text-xs line-clamp-2 mt-1.5 leading-relaxed font-normal ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
                         {p.description}
                       </p>
                     </div>
 
-                    <div className={`mt-4 pt-3 flex items-center justify-between gap-3 ${t('border-t border-[#262626]/60', 'border-t border-[#E5E5E5]')}`}>
+                    <div className={`mt-4 pt-3 flex items-center justify-between gap-3 ${t('border-t border-[#262626]/60', 'border-t border-[#EADFD8]')}`}>
                       <div className="flex items-baseline gap-2">
                         <span className="text-lg font-black font-mono text-[#FF6A00]">R$ {formatCurrency(getUnitPrice(p))}</span>
                         {getStrikePrice(p) != null && (
@@ -928,7 +928,7 @@ export default function PublicMenuPage() {
 
         return (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 animate-in fade-in duration-200">
-            <div className={`w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${t('border border-[#24201C] bg-[#0F0D0B] text-white', 'border border-[#E5E5E5] bg-white text-black')}`}>
+            <div className={`w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${t('border border-[#24201C] bg-[#0F0D0B] text-white', 'border border-[#EADFD8] bg-white text-[#1C120E]')}`}>
 
               {/* Top Banner Image with Gradient & Floating Badge & Title Overlay — kept
                   dark (scrim + white text) regardless of theme, same as the hero
@@ -988,10 +988,10 @@ export default function PublicMenuPage() {
                 {availableIngredients.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-baseline gap-1.5">
-                      <h4 className={`font-extrabold text-xs tracking-wider uppercase ${t('text-white', 'text-black')}`}>REMOVER INGREDIENTES</h4>
-                      <span className={`text-xs font-normal ${t('text-[#8E8B85]', 'text-black')}`}>(opcional)</span>
+                      <h4 className={`font-extrabold text-xs tracking-wider uppercase ${t('text-white', 'text-[#1C120E]')}`}>REMOVER INGREDIENTES</h4>
+                      <span className={`text-xs font-normal ${t('text-[#8E8B85]', 'text-[#1C120E]')}`}>(opcional)</span>
                     </div>
-                    <p className={`text-xs ${t('text-[#A09D96]', 'text-black')}`}>
+                    <p className={`text-xs ${t('text-[#A09D96]', 'text-[#1C120E]')}`}>
                       Selecione o que você gostaria de retirar do seu prato:
                     </p>
 
@@ -1006,7 +1006,7 @@ export default function PublicMenuPage() {
                             className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all flex items-center gap-2 ${
                               isRemoved
                                 ? 'bg-red-950/40 border border-red-600/70 text-red-400'
-                                : t('bg-[#181614] border border-[#2A2724] hover:border-[#3E3A35] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] hover:border-[#D1D5DB] text-black')
+                                : t('bg-[#181614] border border-[#2A2724] hover:border-[#3E3A35] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] hover:border-[#D9C9BF] text-[#1C120E]')
                             }`}
                           >
                             <span className={isRemoved ? 'line-through' : ''}>
@@ -1024,10 +1024,10 @@ export default function PublicMenuPage() {
                 {selectedProduct.extras && selectedProduct.extras.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-baseline gap-1.5">
-                      <h4 className={`font-extrabold text-xs tracking-wider uppercase ${t('text-white', 'text-black')}`}>ADICIONAIS</h4>
-                      <span className={`text-xs font-normal ${t('text-[#8E8B85]', 'text-black')}`}>(opcional)</span>
+                      <h4 className={`font-extrabold text-xs tracking-wider uppercase ${t('text-white', 'text-[#1C120E]')}`}>ADICIONAIS</h4>
+                      <span className={`text-xs font-normal ${t('text-[#8E8B85]', 'text-[#1C120E]')}`}>(opcional)</span>
                     </div>
-                    <p className={`text-xs ${t('text-[#A09D96]', 'text-black')}`}>
+                    <p className={`text-xs ${t('text-[#A09D96]', 'text-[#1C120E]')}`}>
                       Capriche no seu pedido com um extra:
                     </p>
 
@@ -1037,29 +1037,29 @@ export default function PublicMenuPage() {
                         return (
                           <div
                             key={extra.id}
-                            className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 ${t('bg-[#181614] border border-[#2A2724]', 'bg-[#F3F4F6] border border-[#E5E5E5]')}`}
+                            className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 ${t('bg-[#181614] border border-[#2A2724]', 'bg-[#F5EDE7] border border-[#EADFD8]')}`}
                           >
                             <div className="min-w-0">
-                              <p className={`text-xs font-semibold truncate ${t('text-white', 'text-black')}`}>{extra.name}</p>
-                              <p className={`text-[10px] font-mono ${t('text-[#A09D96]', 'text-black')}`}>
+                              <p className={`text-xs font-semibold truncate ${t('text-white', 'text-[#1C120E]')}`}>{extra.name}</p>
+                              <p className={`text-[10px] font-mono ${t('text-[#A09D96]', 'text-[#1C120E]')}`}>
                                 + R$ {formatCurrency(extra.price).replace('.', ',')} · até {extra.maxQuantity}x
                               </p>
                             </div>
-                            <div className={`flex items-center gap-3 shrink-0 rounded-full px-2.5 py-1 ${t('bg-[#0F0D0B] border border-[#2A2724]', 'bg-white border border-[#E5E5E5]')}`}>
+                            <div className={`flex items-center gap-3 shrink-0 rounded-full px-2.5 py-1 ${t('bg-[#0F0D0B] border border-[#2A2724]', 'bg-white border border-[#EADFD8]')}`}>
                               <button
                                 type="button"
                                 onClick={() => setExtraQuantity(extra, current - 1)}
                                 disabled={current === 0}
-                                className={`transition-colors cursor-pointer p-0.5 disabled:opacity-30 disabled:cursor-not-allowed ${t('text-[#8E8B85] hover:text-white', 'text-black hover:text-black')}`}
+                                className={`transition-colors cursor-pointer p-0.5 disabled:opacity-30 disabled:cursor-not-allowed ${t('text-[#8E8B85] hover:text-white', 'text-[#1C120E] hover:text-[#1C120E]')}`}
                               >
                                 <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className={`font-mono font-black text-xs min-w-[14px] text-center ${t('text-white', 'text-black')}`}>{current}</span>
+                              <span className={`font-mono font-black text-xs min-w-[14px] text-center ${t('text-white', 'text-[#1C120E]')}`}>{current}</span>
                               <button
                                 type="button"
                                 onClick={() => setExtraQuantity(extra, current + 1)}
                                 disabled={current >= extra.maxQuantity}
-                                className={`transition-colors cursor-pointer p-0.5 disabled:opacity-30 disabled:cursor-not-allowed ${t('text-[#8E8B85] hover:text-white', 'text-black hover:text-black')}`}
+                                className={`transition-colors cursor-pointer p-0.5 disabled:opacity-30 disabled:cursor-not-allowed ${t('text-[#8E8B85] hover:text-white', 'text-[#1C120E] hover:text-[#1C120E]')}`}
                               >
                                 <Plus className="w-3.5 h-3.5" />
                               </button>
@@ -1073,20 +1073,20 @@ export default function PublicMenuPage() {
 
                 {/* OBSERVAÇÕES ESPECIAIS Section */}
                 <div className="space-y-2">
-                  <div className={`flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider ${t('text-white', 'text-black')}`}>
+                  <div className={`flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider ${t('text-white', 'text-[#1C120E]')}`}>
                     <ClipboardList className="w-4 h-4 text-[#FF5200]" />
                     <span>OBSERVAÇÕES ESPECIAIS</span>
                   </div>
 
-                  <div className={`rounded-2xl p-3.5 focus-within:border-[#FF5200] transition-colors ${t('bg-[#181614] border border-[#2A2724]', 'bg-[#F3F4F6] border border-[#E5E5E5]')}`}>
+                  <div className={`rounded-2xl p-3.5 focus-within:border-[#FF5200] transition-colors ${t('bg-[#181614] border border-[#2A2724]', 'bg-[#F5EDE7] border border-[#EADFD8]')}`}>
                     <textarea
                       maxLength={140}
                       placeholder="Ex: Ponto da carne mal passado, extra molho verde, mandar sachê de geleia de pimenta..."
                       value={productNotes}
                       onChange={(e) => setProductNotes(e.target.value)}
-                      className={`w-full bg-transparent text-xs focus:outline-none resize-none h-16 leading-relaxed ${t('text-white placeholder-[#6B6863]', 'text-black placeholder-[#9CA3AF]')}`}
+                      className={`w-full bg-transparent text-xs focus:outline-none resize-none h-16 leading-relaxed ${t('text-white placeholder-[#6B6863]', 'text-[#1C120E] placeholder-[#9A867B]')}`}
                     />
-                    <div className={`text-[10px] font-mono text-right mt-1 ${t('text-[#6B6863]', 'text-black')}`}>
+                    <div className={`text-[10px] font-mono text-right mt-1 ${t('text-[#6B6863]', 'text-[#1C120E]')}`}>
                       {productNotes.length}/140 caracteres
                     </div>
                   </div>
@@ -1095,30 +1095,30 @@ export default function PublicMenuPage() {
               </div>
 
               {/* Footer Action Bar */}
-              <div className={`p-4 flex flex-col gap-3 shrink-0 ${t('bg-[#12100E] border-t border-[#22201D]', 'bg-white border-t border-[#E5E5E5]')}`}>
+              <div className={`p-4 flex flex-col gap-3 shrink-0 ${t('bg-[#12100E] border-t border-[#22201D]', 'bg-white border-t border-[#EADFD8]')}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className={`text-xs font-medium block ${t('text-[#8E8B85]', 'text-black')}`}>Valor Unitário</span>
-                    <span className={`text-xl font-mono font-black ${t('text-white', 'text-black')}`}>
+                    <span className={`text-xs font-medium block ${t('text-[#8E8B85]', 'text-[#1C120E]')}`}>Valor Unitário</span>
+                    <span className={`text-xl font-mono font-black ${t('text-white', 'text-[#1C120E]')}`}>
                       R$ {formatCurrency(getUnitPrice(selectedProduct)).replace('.', ',')}
                     </span>
                   </div>
 
-                  <div className={`rounded-full px-3 py-1.5 flex items-center gap-3.5 text-sm font-bold ${t('bg-[#181614] border border-[#2A2724] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] text-black')}`}>
+                  <div className={`rounded-full px-3 py-1.5 flex items-center gap-3.5 text-sm font-bold ${t('bg-[#181614] border border-[#2A2724] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] text-[#1C120E]')}`}>
                     <button
                       type="button"
                       onClick={() => setProductQuantity(q => Math.max(1, q - 1))}
-                      className={`transition-colors cursor-pointer p-0.5 ${t('text-[#8E8B85] hover:text-white', 'text-black hover:text-black')}`}
+                      className={`transition-colors cursor-pointer p-0.5 ${t('text-[#8E8B85] hover:text-white', 'text-[#1C120E] hover:text-[#1C120E]')}`}
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className={`font-mono font-black text-sm min-w-[20px] text-center ${t('text-white', 'text-black')}`}>
+                    <span className={`font-mono font-black text-sm min-w-[20px] text-center ${t('text-white', 'text-[#1C120E]')}`}>
                       {productQuantity}x
                     </span>
                     <button
                       type="button"
                       onClick={() => setProductQuantity(q => q + 1)}
-                      className={`transition-colors cursor-pointer p-0.5 ${t('text-[#8E8B85] hover:text-white', 'text-black hover:text-black')}`}
+                      className={`transition-colors cursor-pointer p-0.5 ${t('text-[#8E8B85] hover:text-white', 'text-[#1C120E] hover:text-[#1C120E]')}`}
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -1154,27 +1154,27 @@ export default function PublicMenuPage() {
       {/* ==================== 6. CART SLIDE OVER DRAWER WITH HASHI & EXTRAS ==================== */}
       {isCartOpen && (
         <div className="fixed inset-0 bg-[#0A0A0A]/85 backdrop-blur-md z-50 flex justify-end animate-in fade-in duration-200">
-          <div className={`w-full max-w-md h-full flex flex-col justify-between shadow-2xl relative ${t('bg-[#161616] border-l border-[#262626] text-white', 'bg-white border-l border-[#E5E5E5] text-[#1A1A1A]')}`}>
+          <div className={`w-full max-w-md h-full flex flex-col justify-between shadow-2xl relative ${t('bg-[#161616] border-l border-[#262626] text-white', 'bg-white border-l border-[#EADFD8] text-[#1C120E]')}`}>
 
-            <div className={`p-5 flex items-center justify-between shrink-0 ${t('border-b border-[#262626]', 'border-b border-[#E5E5E5]')}`}>
+            <div className={`p-5 flex items-center justify-between shrink-0 ${t('border-b border-[#262626]', 'border-b border-[#EADFD8]')}`}>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(false)}
-                  className={`p-1.5 rounded-xl text-[#FF6A00] cursor-pointer transition-colors mr-1 flex items-center gap-1 text-xs font-bold ${t('bg-[#262626] hover:bg-[#333]', 'bg-[#F3F4F6] hover:bg-[#E5E7EB]')}`}
+                  className={`p-1.5 rounded-xl text-[#FF6A00] cursor-pointer transition-colors mr-1 flex items-center gap-1 text-xs font-bold ${t('bg-[#262626] hover:bg-[#333]', 'bg-[#F5EDE7] hover:bg-[#EADFD8]')}`}
                   title="Voltar ao Cardápio"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <ShoppingBag className="w-5 h-5 text-[#FF6A00]" />
-                <h3 className={`font-black text-base ${t('text-white', 'text-[#1A1A1A]')}`}>Seu Carrinho</h3>
+                <h3 className={`font-black text-base ${t('text-white', 'text-[#1C120E]')}`}>Seu Carrinho</h3>
                 <span className="bg-[#FF6A00]/20 text-[#FF6A00] border border-[#FF6A00]/40 font-mono font-bold text-xs px-2.5 py-0.5 rounded-full">
                   {totalCartCount} itens
                 </span>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
-                className={`p-1.5 rounded-xl cursor-pointer transition-colors ${t('text-[#9CA3AF] hover:text-white hover:bg-[#262626]', 'text-[#6B7280] hover:text-[#1A1A1A] hover:bg-[#F3F4F6]')}`}
+                className={`p-1.5 rounded-xl cursor-pointer transition-colors ${t('text-[#9CA3AF] hover:text-white hover:bg-[#262626]', 'text-[#6B5A51] hover:text-[#1C120E] hover:bg-[#F5EDE7]')}`}
                 title="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -1183,8 +1183,8 @@ export default function PublicMenuPage() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {cart.length === 0 ? (
-                <div className={`py-16 text-center ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
-                  <SushiRollIcon size={48} className={`mx-auto mb-3 ${t('text-[#262626]', 'text-[#E5E7EB]')}`} />
+                <div className={`py-16 text-center ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
+                  <SushiRollIcon size={48} className={`mx-auto mb-3 ${t('text-[#262626]', 'text-[#EADFD8]')}`} />
                   <p className="text-sm font-medium">Seu carrinho está vazio.</p>
                 </div>
               ) : (
@@ -1192,16 +1192,16 @@ export default function PublicMenuPage() {
                   {/* Cart Items */}
                   <div className="space-y-3">
                     {cart.map((item, lineIndex) => (
-                      <div key={`${item.product.id}-${lineIndex}`} className={`p-3.5 rounded-2xl flex gap-3.5 items-center ${t('bg-[#0F0E0C] border border-[#262626]', 'bg-[#F9FAFB] border border-[#E5E5E5]')}`}>
+                      <div key={`${item.product.id}-${lineIndex}`} className={`p-3.5 rounded-2xl flex gap-3.5 items-center ${t('bg-[#0F0E0C] border border-[#262626]', 'bg-[#FBF7F3] border border-[#EADFD8]')}`}>
                         <img
                           src={item.product.imageUrl}
                           alt={item.product.name}
-                          className={`w-16 h-16 rounded-xl object-cover shrink-0 border ${t('bg-[#161616] border-[#262626]', 'bg-[#F3F4F6] border-[#E5E5E5]')}`}
+                          className={`w-16 h-16 rounded-xl object-cover shrink-0 border ${t('bg-[#161616] border-[#262626]', 'bg-[#F5EDE7] border-[#EADFD8]')}`}
                         />
                         <div className="min-w-0 flex-1 flex flex-col justify-between">
                           <div className="flex items-start justify-between gap-2">
-                            <h4 className={`font-bold text-xs sm:text-sm line-clamp-2 leading-snug ${t('text-white', 'text-[#1A1A1A]')}`}>{item.product.name}</h4>
-                            <span className={`font-mono font-bold text-xs sm:text-sm whitespace-nowrap ${t('text-white', 'text-[#1A1A1A]')}`}>
+                            <h4 className={`font-bold text-xs sm:text-sm line-clamp-2 leading-snug ${t('text-white', 'text-[#1C120E]')}`}>{item.product.name}</h4>
+                            <span className={`font-mono font-bold text-xs sm:text-sm whitespace-nowrap ${t('text-white', 'text-[#1C120E]')}`}>
                               R$ {formatCurrency(getUnitPrice(item.product) * item.quantity + extrasTotalForSelection(item.extras || [])).replace('.', ',')}
                             </span>
                           </div>
@@ -1237,33 +1237,33 @@ export default function PublicMenuPage() {
                                   setIsCartOpen(false);
                                   handleOpenProduct(item.product);
                                 }}
-                                className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${t('text-[#A09D96] hover:text-white bg-[#181614] border border-[#2A2724]', 'text-[#4B5563] hover:text-[#1A1A1A] bg-[#F3F4F6] border border-[#E5E5E5]')}`}
+                                className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${t('text-[#A09D96] hover:text-white bg-[#181614] border border-[#2A2724]', 'text-[#4A3B34] hover:text-[#1C120E] bg-[#F5EDE7] border border-[#EADFD8]')}`}
                               >
-                                <Edit2 className={`w-3 h-3 ${t('text-[#A09D96]', 'text-[#4B5563]')}`} />
+                                <Edit2 className={`w-3 h-3 ${t('text-[#A09D96]', 'text-[#4A3B34]')}`} />
                                 <span>Editar</span>
                               </button>
                               )}
 
                               <button
                                 onClick={() => removeFromCart(lineIndex)}
-                                className={`cursor-pointer transition-colors p-1 ${t('text-[#8E8B85] hover:text-red-400', 'text-[#6B7280] hover:text-red-500')}`}
+                                className={`cursor-pointer transition-colors p-1 ${t('text-[#8E8B85] hover:text-red-400', 'text-[#6B5A51] hover:text-red-500')}`}
                                 title="Remover item"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
 
-                            <div className={`rounded-lg px-2.5 py-1 flex items-center gap-3 font-bold text-xs ${t('bg-[#181614] border border-[#2A2724] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] text-[#1A1A1A]')}`}>
+                            <div className={`rounded-lg px-2.5 py-1 flex items-center gap-3 font-bold text-xs ${t('bg-[#181614] border border-[#2A2724] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] text-[#1C120E]')}`}>
                               <button
                                 onClick={() => updateCartQuantity(lineIndex, item.quantity - 1)}
-                                className={`cursor-pointer ${t('text-[#8E8B85] hover:text-white', 'text-[#6B7280] hover:text-[#1A1A1A]')}`}
+                                className={`cursor-pointer ${t('text-[#8E8B85] hover:text-white', 'text-[#6B5A51] hover:text-[#1C120E]')}`}
                               >
                                 <Minus className="w-3 h-3" />
                               </button>
-                              <span className={`font-mono text-xs min-w-[14px] text-center ${t('text-white', 'text-[#1A1A1A]')}`}>{item.quantity}</span>
+                              <span className={`font-mono text-xs min-w-[14px] text-center ${t('text-white', 'text-[#1C120E]')}`}>{item.quantity}</span>
                               <button
                                 onClick={() => updateCartQuantity(lineIndex, item.quantity + 1)}
-                                className={`cursor-pointer ${t('text-[#8E8B85] hover:text-white', 'text-[#6B7280] hover:text-[#1A1A1A]')}`}
+                                className={`cursor-pointer ${t('text-[#8E8B85] hover:text-white', 'text-[#6B5A51] hover:text-[#1C120E]')}`}
                               >
                                 <Plus className="w-3 h-3" />
                               </button>
@@ -1276,24 +1276,24 @@ export default function PublicMenuPage() {
 
                   {/* Cart Recommendations / Bump Offer */}
                   {cartRecommendations.length > 0 && (
-                    <div className={`pt-4 ${t('border-t border-[#262626]', 'border-t border-[#E5E5E5]')}`}>
+                    <div className={`pt-4 ${t('border-t border-[#262626]', 'border-t border-[#EADFD8]')}`}>
                       <div className="flex items-center gap-1.5 mb-2.5">
                         <Sparkles className="w-4 h-4 text-[#FF6A00]" />
-                        <h4 className={`font-black text-sm ${t('text-white', 'text-[#1A1A1A]')}`}>Que tal adicionar?</h4>
+                        <h4 className={`font-black text-sm ${t('text-white', 'text-[#1C120E]')}`}>Que tal adicionar?</h4>
                       </div>
                       <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
                         {cartRecommendations.map(p => (
                           <div
                             key={p.id}
-                            className={`w-36 shrink-0 snap-start rounded-2xl overflow-hidden flex flex-col ${t('bg-[#0F0E0C] border border-[#262626]', 'bg-[#F9FAFB] border border-[#E5E5E5]')}`}
+                            className={`w-36 shrink-0 snap-start rounded-2xl overflow-hidden flex flex-col ${t('bg-[#0F0E0C] border border-[#262626]', 'bg-[#FBF7F3] border border-[#EADFD8]')}`}
                           >
                             <img
                               src={p.imageUrl}
                               alt={p.name}
-                              className={`w-full h-20 object-cover ${t('bg-[#161616]', 'bg-[#F3F4F6]')}`}
+                              className={`w-full h-20 object-cover ${t('bg-[#161616]', 'bg-[#F5EDE7]')}`}
                             />
                             <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
-                              <p className={`font-bold text-[11px] leading-snug line-clamp-2 ${t('text-white', 'text-[#1A1A1A]')}`}>{p.name}</p>
+                              <p className={`font-bold text-[11px] leading-snug line-clamp-2 ${t('text-white', 'text-[#1C120E]')}`}>{p.name}</p>
                               <div className="flex items-center justify-between gap-1">
                                 {offerPriceFor(p) != null ? (
                                   <span className="flex flex-col leading-tight">
@@ -1326,15 +1326,15 @@ export default function PublicMenuPage() {
                   )}
 
                   {/* Coupon Form */}
-                  <form onSubmit={handleApplyCoupon} className={`pt-4 ${t('border-t border-[#262626]', 'border-t border-[#E5E5E5]')}`}>
-                    <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>Cupom de Desconto</label>
+                  <form onSubmit={handleApplyCoupon} className={`pt-4 ${t('border-t border-[#262626]', 'border-t border-[#EADFD8]')}`}>
+                    <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>Cupom de Desconto</label>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         placeholder="Ex: SUSHI10"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
-                        className={`flex-1 px-3 py-1.5 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-[#FF6A00] ${t('bg-[#0A0A0A] border border-[#262626] text-white', 'bg-[#F9FAFB] border border-[#E5E5E5] text-[#1A1A1A]')}`}
+                        className={`flex-1 px-3 py-1.5 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-[#FF6A00] ${t('bg-[#0A0A0A] border border-[#262626] text-white', 'bg-[#FBF7F3] border border-[#EADFD8] text-[#1C120E]')}`}
                       />
                       <button
                         type="submit"
@@ -1355,7 +1355,7 @@ export default function PublicMenuPage() {
                     {appliedCoupon && (
                       <div className={`mt-2.5 flex items-center justify-between text-[#FF6A00] border border-[#FF6A00]/40 px-3 py-1.5 rounded-xl text-[10px] font-semibold ${t('bg-[#0A0A0A]', 'bg-[#FFF7ED]')}`}>
                         <span>Cupom Ativo: <span className="font-mono font-bold">{appliedCoupon.code}</span></span>
-                        <button type="button" onClick={removeCoupon} className={`underline ${t('hover:text-white', 'hover:text-[#1A1A1A]')}`}>Remover</button>
+                        <button type="button" onClick={removeCoupon} className={`underline ${t('hover:text-white', 'hover:text-[#1C120E]')}`}>Remover</button>
                       </div>
                     )}
                   </form>
@@ -1364,11 +1364,11 @@ export default function PublicMenuPage() {
             </div>
 
             {/* Cart Drawer Footer */}
-            <div className={`p-5 shrink-0 space-y-4 ${t('border-t border-[#262626] bg-[#0A0A0A]', 'border-t border-[#E5E5E5] bg-[#F9FAFB]')}`}>
-              <div className={`space-y-2 text-xs ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
+            <div className={`p-5 shrink-0 space-y-4 ${t('border-t border-[#262626] bg-[#0A0A0A]', 'border-t border-[#EADFD8] bg-[#FBF7F3]')}`}>
+              <div className={`space-y-2 text-xs ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
                 <div className="flex justify-between items-center">
                   <span>Subtotal</span>
-                  <span className={`font-bold font-mono text-sm ${t('text-white', 'text-[#1A1A1A]')}`}>R$ {formatCurrency(subtotal).replace('.', ',')}</span>
+                  <span className={`font-bold font-mono text-sm ${t('text-white', 'text-[#1C120E]')}`}>R$ {formatCurrency(subtotal).replace('.', ',')}</span>
                 </div>
                 {deliveryMethod === 'delivery' && (
                   <div className="flex justify-between items-center">
@@ -1388,8 +1388,8 @@ export default function PublicMenuPage() {
                     <span className="font-bold font-mono">- R$ {formatCurrency(discountAmount).replace('.', ',')}</span>
                   </div>
                 )}
-                <div className={`pt-2.5 flex justify-between items-center mt-2 ${t('border-t border-[#262626]', 'border-t border-[#E5E5E5]')}`}>
-                  <span className={`font-extrabold text-sm sm:text-base ${t('text-white', 'text-[#1A1A1A]')}`}>Total do Pedido</span>
+                <div className={`pt-2.5 flex justify-between items-center mt-2 ${t('border-t border-[#262626]', 'border-t border-[#EADFD8]')}`}>
+                  <span className={`font-extrabold text-sm sm:text-base ${t('text-white', 'text-[#1C120E]')}`}>Total do Pedido</span>
                   <span className="font-mono text-lg sm:text-xl font-black text-[#FF6A00]">
                     R$ {formatCurrency(finalTotal).replace('.', ',')}
                   </span>
@@ -1405,10 +1405,10 @@ export default function PublicMenuPage() {
 
                   <button
                     disabled
-                    className={`w-full font-bold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-not-allowed shadow-inner ${t('bg-[#1C1A18] text-[#6B6B6B] border border-[#2A2724]', 'bg-[#F3F4F6] text-[#9CA3AF] border border-[#E5E5E5]')}`}
+                    className={`w-full font-bold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-not-allowed shadow-inner ${t('bg-[#1C1A18] text-[#6B6B6B] border border-[#2A2724]', 'bg-[#F5EDE7] text-[#9A867B] border border-[#EADFD8]')}`}
                   >
                     <span>Fechado no Momento</span>
-                    <ChevronRight className={`w-4 h-4 ${t('text-[#6B6B6B]', 'text-[#9CA3AF]')}`} />
+                    <ChevronRight className={`w-4 h-4 ${t('text-[#6B6B6B]', 'text-[#9A867B]')}`} />
                   </button>
                 </div>
               ) : (
@@ -1434,21 +1434,21 @@ export default function PublicMenuPage() {
       {/* ==================== 7. CHECKOUT WIZARD DIALOG (3 STEPS) ==================== */}
       {isCheckoutOpen && (
         <div className="fixed inset-0 bg-[#0A0A0A]/85 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className={`w-full max-w-lg rounded-[20px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] ${t('border border-[#262626] bg-[#161616] text-white', 'border border-[#E5E5E5] bg-white text-[#1A1A1A]')}`}>
+          <div className={`w-full max-w-lg rounded-[20px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] ${t('border border-[#262626] bg-[#161616] text-white', 'border border-[#EADFD8] bg-white text-[#1C120E]')}`}>
             {/* Header */}
             <div className="p-5 pb-3 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleCheckoutHeaderBack}
-                  className={`p-2 rounded-xl cursor-pointer transition-colors shrink-0 ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] hover:bg-[#E5E7EB] text-[#1A1A1A]')}`}
+                  className={`p-2 rounded-xl cursor-pointer transition-colors shrink-0 ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] hover:bg-[#EADFD8] text-[#1C120E]')}`}
                   title="Voltar"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
                   <p className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-[#FF6A00]">Checkout</p>
-                  <h3 className={`font-display font-black text-lg leading-tight ${t('text-white', 'text-[#1A1A1A]')}`}>Finalizar Pedido</h3>
+                  <h3 className={`font-display font-black text-lg leading-tight ${t('text-white', 'text-[#1C120E]')}`}>Finalizar Pedido</h3>
                 </div>
               </div>
               <button
@@ -1456,7 +1456,7 @@ export default function PublicMenuPage() {
                   setIsCheckoutOpen(false);
                   setIsCartOpen(true);
                 }}
-                className={`p-1.5 rounded-xl cursor-pointer transition-colors shrink-0 ${t('text-[#9CA3AF] hover:text-white hover:bg-[#262626]', 'text-[#6B7280] hover:text-[#1A1A1A] hover:bg-[#F3F4F6]')}`}
+                className={`p-1.5 rounded-xl cursor-pointer transition-colors shrink-0 ${t('text-[#9CA3AF] hover:text-white hover:bg-[#262626]', 'text-[#6B5A51] hover:text-[#1C120E] hover:bg-[#F5EDE7]')}`}
                 title="Voltar ao Carrinho"
               >
                 <X className="w-5 h-5" />
@@ -1474,14 +1474,14 @@ export default function PublicMenuPage() {
                   <div className="flex flex-col items-center gap-1.5 w-16">
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-colors ${
-                        checkoutStep >= s.n ? 'bg-[#FF6A00] text-white' : t('bg-[#262626] text-[#6B7280]', 'bg-[#E5E7EB] text-[#6B7280]')
+                        checkoutStep >= s.n ? 'bg-[#FF6A00] text-white' : t('bg-[#262626] text-[#6B7280]', 'bg-[#EADFD8] text-[#6B5A51]')
                       }`}
                     >
                       {s.n}
                     </div>
                     <span
                       className={`text-[9px] font-bold uppercase tracking-wide text-center leading-tight ${
-                        checkoutStep >= s.n ? t('text-white', 'text-[#1A1A1A]') : 'text-[#6B7280]'
+                        checkoutStep >= s.n ? t('text-white', 'text-[#1C120E]') : 'text-[#6B7280]'
                       }`}
                     >
                       {s.label}
@@ -1490,7 +1490,7 @@ export default function PublicMenuPage() {
                   {idx < arr.length - 1 && (
                     <div
                       className={`h-0.5 flex-1 mt-4 rounded-full transition-colors ${
-                        checkoutStep > s.n ? 'bg-[#FF6A00]' : t('bg-[#262626]', 'bg-[#E5E7EB]')
+                        checkoutStep > s.n ? 'bg-[#FF6A00]' : t('bg-[#262626]', 'bg-[#EADFD8]')
                       }`}
                     />
                   )}
@@ -1498,7 +1498,7 @@ export default function PublicMenuPage() {
               ))}
             </div>
 
-            <form onSubmit={handleCheckoutSubmit} className={`flex-1 overflow-y-auto p-5 pt-4 space-y-4 ${t('border-t border-[#262626]', 'border-t border-[#E5E5E5]')}`}>
+            <form onSubmit={handleCheckoutSubmit} className={`flex-1 overflow-y-auto p-5 pt-4 space-y-4 ${t('border-t border-[#262626]', 'border-t border-[#EADFD8]')}`}>
               {checkoutError && (
                 <div className="bg-[#DC2626]/20 border border-[#DC2626]/40 text-[#DC2626] text-xs p-3 rounded-xl flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1510,14 +1510,14 @@ export default function PublicMenuPage() {
               {checkoutStep === 1 && (
                 <div className="space-y-4 animate-in fade-in duration-200">
                   <div>
-                    <h4 className={`text-xs font-black uppercase tracking-wide flex items-center gap-1.5 ${t('text-white', 'text-[#1A1A1A]')}`}>
+                    <h4 className={`text-xs font-black uppercase tracking-wide flex items-center gap-1.5 ${t('text-white', 'text-[#1C120E]')}`}>
                       <span className="text-[#FF6A00]">1.</span>
                       <span>Seus Dados de Contato</span>
                     </h4>
-                    <div className={`h-px mt-2 mb-4 ${t('bg-[#262626]', 'bg-[#E5E5E5]')}`} />
+                    <div className={`h-px mt-2 mb-4 ${t('bg-[#262626]', 'bg-[#EADFD8]')}`} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Nome Completo*</label>
+                        <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Nome Completo*</label>
                         <div className="relative">
                           <User className="w-3.5 h-3.5 text-[#6B7280] absolute left-3.5 top-3" />
                           <input
@@ -1526,13 +1526,13 @@ export default function PublicMenuPage() {
                             placeholder="Ex: João da Silva Santos"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#E5E5E5] text-[#1A1A1A] placeholder-[#9CA3AF]')}`}
+                            className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#EADFD8] text-[#1C120E] placeholder-[#9A867B]')}`}
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Telefone/WhatsApp*</label>
+                        <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Telefone/WhatsApp*</label>
                         <div className="relative">
                           <Phone className="w-3.5 h-3.5 text-[#6B7280] absolute left-3.5 top-3" />
                           <input
@@ -1541,7 +1541,7 @@ export default function PublicMenuPage() {
                             placeholder="Ex: (11) 99999-8888"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#E5E5E5] text-[#1A1A1A] placeholder-[#9CA3AF]')}`}
+                            className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#EADFD8] text-[#1C120E] placeholder-[#9A867B]')}`}
                           />
                         </div>
                       </div>
@@ -1549,7 +1549,7 @@ export default function PublicMenuPage() {
                   </div>
 
                   <div>
-                    <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Meio de Entrega</label>
+                    <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Meio de Entrega</label>
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         { id: 'delivery', label: 'Delivery', emoji: '🛵' },
@@ -1562,7 +1562,7 @@ export default function PublicMenuPage() {
                           className={`py-2.5 text-xs rounded-lg border-2 transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                             deliveryMethod === m.id
                               ? 'border-[#FF6A00] bg-[#FF6A00]/10 text-[#FF6A00] font-black'
-                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#E5E5E5] bg-white text-[#4B5563] font-bold hover:text-[#1A1A1A]')
+                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#EADFD8] bg-white text-[#4A3B34] font-bold hover:text-[#1C120E]')
                           }`}
                         >
                           <span>{m.emoji}</span>
@@ -1574,7 +1574,7 @@ export default function PublicMenuPage() {
 
                   {deliveryMethod === 'delivery' ? (
                     <div>
-                      <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Endereço de Entrega</label>
+                      <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block mb-1.5 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Endereço de Entrega</label>
                       <div className="relative">
                         <MapPin className="w-3.5 h-3.5 text-[#6B7280] absolute left-3.5 top-3" />
                         <input
@@ -1583,18 +1583,18 @@ export default function PublicMenuPage() {
                           placeholder="Ex: Rua das Flores, 123, Bairro Centro"
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
-                          className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#E5E5E5] text-[#1A1A1A] placeholder-[#9CA3AF]')}`}
+                          className={`w-full pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg focus:outline-none focus:border-[#FF6A00] transition-colors ${t('bg-[#141414] border border-[#262626] text-white placeholder-[#6B7280]', 'bg-white border border-[#EADFD8] text-[#1C120E] placeholder-[#9A867B]')}`}
                         />
                       </div>
                     </div>
                   ) : (
                     <div className="p-4 rounded-2xl bg-[#FF6A00]/10 border border-[#FF6A00]/30 space-y-1.5">
-                      <div className={`flex items-center gap-2 font-black text-sm ${t('text-white', 'text-[#1A1A1A]')}`}>
+                      <div className={`flex items-center gap-2 font-black text-sm ${t('text-white', 'text-[#1C120E]')}`}>
                         <MapPin className="w-4 h-4 text-[#FF6A00] shrink-0" />
                         <span>Retirada no Local</span>
                       </div>
-                      <p className={`text-xs font-semibold pl-6 ${t('text-white/90', 'text-[#1A1A1A]/90')}`}>{visualConfig.address || 'Endereço da loja não configurado'}</p>
-                      <p className={`text-[11px] pl-6 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Você será avisado por WhatsApp assim que o pedido estiver pronto para retirar.</p>
+                      <p className={`text-xs font-semibold pl-6 ${t('text-white/90', 'text-[#1C120E]/90')}`}>{visualConfig.address || 'Endereço da loja não configurado'}</p>
+                      <p className={`text-[11px] pl-6 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Você será avisado por WhatsApp assim que o pedido estiver pronto para retirar.</p>
                     </div>
                   )}
                 </div>
@@ -1604,11 +1604,11 @@ export default function PublicMenuPage() {
               {checkoutStep === 2 && (
                 <div className="space-y-4 animate-in fade-in duration-200">
                   <div>
-                    <h4 className={`text-xs font-black uppercase tracking-wide flex items-center gap-1.5 ${t('text-white', 'text-[#1A1A1A]')}`}>
+                    <h4 className={`text-xs font-black uppercase tracking-wide flex items-center gap-1.5 ${t('text-white', 'text-[#1C120E]')}`}>
                       <span className="text-[#FF6A00]">2.</span>
                       <span>Forma de Pagamento</span>
                     </h4>
-                    <div className={`h-px mt-2 mb-4 ${t('bg-[#262626]', 'bg-[#E5E5E5]')}`} />
+                    <div className={`h-px mt-2 mb-4 ${t('bg-[#262626]', 'bg-[#EADFD8]')}`} />
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { id: 'pix', label: 'Pix', icon: Landmark },
@@ -1630,7 +1630,7 @@ export default function PublicMenuPage() {
                             className={`py-3 rounded-lg border-2 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                               isSelected
                                 ? 'border-[#FF6A00] bg-[#FF6A00]/10 text-[#FF6A00] font-black'
-                                : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#E5E5E5] bg-white text-[#4B5563] font-bold hover:text-[#1A1A1A]')
+                                : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#EADFD8] bg-white text-[#4A3B34] font-bold hover:text-[#1C120E]')
                             }`}
                           >
                             <IconComp className="w-4.5 h-4.5" />
@@ -1647,8 +1647,8 @@ export default function PublicMenuPage() {
                         <>
                           <Info className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
                           <div>
-                            <p className={`text-xs font-black ${t('text-white', 'text-[#1A1A1A]')}`}>Como pagar via Pix</p>
-                            <p className={`text-[11px] mt-0.5 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>
+                            <p className={`text-xs font-black ${t('text-white', 'text-[#1C120E]')}`}>Como pagar via Pix</p>
+                            <p className={`text-[11px] mt-0.5 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>
                               Ao confirmar, enviaremos um resumo do pedido por WhatsApp junto com a chave Pix para pagamento.
                             </p>
                           </div>
@@ -1657,8 +1657,8 @@ export default function PublicMenuPage() {
                         <>
                           <CreditCard className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
                           <div>
-                            <p className={`text-xs font-black ${t('text-white', 'text-[#1A1A1A]')}`}>Pagar na Entrega</p>
-                            <p className={`text-[11px] mt-0.5 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>
+                            <p className={`text-xs font-black ${t('text-white', 'text-[#1C120E]')}`}>Pagar na Entrega</p>
+                            <p className={`text-[11px] mt-0.5 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>
                               Levamos a maquininha física até você. Aceitamos as principais bandeiras de crédito e débito.
                             </p>
                           </div>
@@ -1669,7 +1669,7 @@ export default function PublicMenuPage() {
 
                   {paymentMethod === 'cash' && (
                     <div className="p-3.5 rounded-xl bg-[#FF6A00]/10 border border-[#FF6A00]/30 space-y-3 animate-in fade-in duration-200">
-                      <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>
+                      <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>
                         Precisa de troco para o Entregador?*
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -1679,7 +1679,7 @@ export default function PublicMenuPage() {
                           className={`py-2 text-xs rounded-full border-2 transition-colors cursor-pointer ${
                             needsChange === true
                               ? 'border-[#FF6A00] bg-[#FF6A00]/20 text-[#FF6A00] font-black'
-                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#E5E5E5] bg-white text-[#4B5563] font-bold hover:text-[#1A1A1A]')
+                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#EADFD8] bg-white text-[#4A3B34] font-bold hover:text-[#1C120E]')
                           }`}
                         >
                           Sim, Preciso
@@ -1694,7 +1694,7 @@ export default function PublicMenuPage() {
                           className={`py-2 text-xs rounded-full border-2 transition-colors cursor-pointer ${
                             needsChange === false
                               ? 'border-[#FF6A00] bg-[#FF6A00]/20 text-[#FF6A00] font-black'
-                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#E5E5E5] bg-white text-[#4B5563] font-bold hover:text-[#1A1A1A]')
+                              : t('border-[#262626] bg-[#141414] text-[#9CA3AF] font-bold hover:text-white', 'border-[#EADFD8] bg-white text-[#4A3B34] font-bold hover:text-[#1C120E]')
                           }`}
                         >
                           Não Preciso (Valor Exato)
@@ -1713,7 +1713,7 @@ export default function PublicMenuPage() {
 
                         return (
                           <div className="pt-1 space-y-2">
-                            <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>
+                            <label className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>
                               Troco para quanto? (Valor da nota em dinheiro)*
                             </label>
                             <div className="relative">
@@ -1724,31 +1724,31 @@ export default function PublicMenuPage() {
                                 placeholder={`Ex: ${suggestedPlaceholder}`}
                                 value={changeAmount}
                                 onChange={(e) => setChangeAmount(e.target.value)}
-                                className={`w-full pl-10 pr-3 py-2.5 text-xs font-mono rounded-lg border focus:outline-none transition-colors ${t('bg-[#141414] text-white placeholder-[#6B7280]', 'bg-white text-[#1A1A1A] placeholder-[#9CA3AF]')} ${
+                                className={`w-full pl-10 pr-3 py-2.5 text-xs font-mono rounded-lg border focus:outline-none transition-colors ${t('bg-[#141414] text-white placeholder-[#6B7280]', 'bg-white text-[#1C120E] placeholder-[#9A867B]')} ${
                                   isTooLow
                                     ? 'border-red-500/80 focus:border-red-500'
                                     : isValidNumber
                                     ? 'border-emerald-500/80 focus:border-emerald-500'
-                                    : t('border-[#262626] focus:border-[#FF6A00]', 'border-[#E5E5E5] focus:border-[#FF6A00]')
+                                    : t('border-[#262626] focus:border-[#FF6A00]', 'border-[#EADFD8] focus:border-[#C2410C]')
                                 }`}
                               />
                             </div>
 
-                            <div className={`text-[11px] font-mono space-y-1 p-2.5 rounded-lg border ${t('bg-[#0A0A0A] border-[#222222]', 'bg-[#F9FAFB] border-[#E5E5E5]')}`}>
-                              <div className={`flex justify-between ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
+                            <div className={`text-[11px] font-mono space-y-1 p-2.5 rounded-lg border ${t('bg-[#0A0A0A] border-[#222222]', 'bg-[#FBF7F3] border-[#EADFD8]')}`}>
+                              <div className={`flex justify-between ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
                                 <span>Total do pedido:</span>
-                                <span className={`font-bold ${t('text-white', 'text-[#1A1A1A]')}`}>R$ {formatCurrency(finalTotal).replace('.', ',')}</span>
+                                <span className={`font-bold ${t('text-white', 'text-[#1C120E]')}`}>R$ {formatCurrency(finalTotal).replace('.', ',')}</span>
                               </div>
 
                               {isTooLow && (
-                                <div className={`text-red-400 font-bold flex items-center gap-1 pt-0.5 border-t ${t('border-[#262626]', 'border-[#E5E5E5]')}`}>
+                                <div className={`text-red-400 font-bold flex items-center gap-1 pt-0.5 border-t ${t('border-[#262626]', 'border-[#EADFD8]')}`}>
                                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                                   <span>O valor deve ser de no mínimo R$ {formatCurrency(finalTotal).replace('.', ',')}</span>
                                 </div>
                               )}
 
                               {isValidNumber && !isTooLow && (
-                                <div className={`text-emerald-400 font-bold flex items-center justify-between pt-0.5 border-t ${t('border-[#262626]', 'border-[#E5E5E5]')}`}>
+                                <div className={`text-emerald-400 font-bold flex items-center justify-between pt-0.5 border-t ${t('border-[#262626]', 'border-[#EADFD8]')}`}>
                                   <span className="flex items-center gap-1">
                                     <Check className="w-3.5 h-3.5 shrink-0" />
                                     <span>Seu troco será:</span>
@@ -1768,17 +1768,17 @@ export default function PublicMenuPage() {
               {/* ---------- STEP 3: REVISÃO FINAL ---------- */}
               {checkoutStep === 3 && (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <h4 className={`text-xs font-black uppercase tracking-wide ${t('text-white', 'text-[#1A1A1A]')}`}>Revisão do Pedido</h4>
+                  <h4 className={`text-xs font-black uppercase tracking-wide ${t('text-white', 'text-[#1C120E]')}`}>Revisão do Pedido</h4>
 
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl border ${t('border-[#262626] bg-[#141414]', 'border-[#E5E5E5] bg-[#F9FAFB]')}`}>
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl border ${t('border-[#262626] bg-[#141414]', 'border-[#EADFD8] bg-[#FBF7F3]')}`}>
                     <div className="space-y-1">
-                      <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Informações do Cliente</p>
-                      <p className={`text-sm font-bold ${t('text-white', 'text-[#1A1A1A]')}`}>{name}</p>
-                      <p className={`text-xs font-mono ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>{phone}</p>
+                      <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Informações do Cliente</p>
+                      <p className={`text-sm font-bold ${t('text-white', 'text-[#1C120E]')}`}>{name}</p>
+                      <p className={`text-xs font-mono ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>{phone}</p>
                     </div>
-                    <div className={`space-y-1 sm:border-l sm:pl-4 ${t('sm:border-[#262626]', 'sm:border-[#E5E5E5]')}`}>
-                      <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Meio de Entrega</p>
-                      <p className={`text-sm font-bold flex items-center gap-1.5 ${t('text-white', 'text-[#1A1A1A]')}`}>
+                    <div className={`space-y-1 sm:border-l sm:pl-4 ${t('sm:border-[#262626]', 'sm:border-[#EADFD8]')}`}>
+                      <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Meio de Entrega</p>
+                      <p className={`text-sm font-bold flex items-center gap-1.5 ${t('text-white', 'text-[#1C120E]')}`}>
                         {deliveryMethod === 'delivery' ? (
                           <MapPin className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
                         ) : (
@@ -1786,7 +1786,7 @@ export default function PublicMenuPage() {
                         )}
                         <span>{deliveryMethod === 'delivery' ? 'Entrega' : 'Retirada no Local'}</span>
                       </p>
-                      <p className={`text-xs ${t('text-[#9CA3AF]', 'text-[#4B5563]')}`}>
+                      <p className={`text-xs ${t('text-[#9CA3AF]', 'text-[#4A3B34]')}`}>
                         {deliveryMethod === 'delivery' ? (address || 'Endereço não informado') : (visualConfig.address || '-')}
                       </p>
                     </div>
@@ -1796,7 +1796,7 @@ export default function PublicMenuPage() {
                     <div className="w-5 h-5 rounded-full bg-[#22C55E]/20 flex items-center justify-center shrink-0">
                       <Check className="w-3 h-3 text-[#22C55E] stroke-[3]" />
                     </div>
-                    <span className={`text-xs font-bold ${t('text-white', 'text-[#1A1A1A]')}`}>
+                    <span className={`text-xs font-bold ${t('text-white', 'text-[#1C120E]')}`}>
                       Método de Pagamento: <span className="text-[#22C55E]">
                         {paymentMethod === 'pix' ? 'Pix' : paymentMethod === 'credit_card' ? 'Cartão' : paymentMethod === 'debit_card' ? 'Cartão' : needsChange ? `Dinheiro (Troco para ${changeAmount || '?'})` : 'Dinheiro (Valor Exato)'}
                       </span>
@@ -1804,16 +1804,16 @@ export default function PublicMenuPage() {
                   </div>
 
                   <div>
-                    <p className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Resumo dos Itens ({cart.length}x)</p>
+                    <p className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Resumo dos Itens ({cart.length}x)</p>
                     <div className="space-y-1.5">
                       {cart.map((item, idx) => {
                         const price = getUnitPrice(item.product);
                         const extrasTotal = (item.extras || []).reduce((s, ex) => s + safeNumber(ex.price) * safeNumber(ex.quantity), 0);
                         const lineTotal = price * safeNumber(item.quantity, 1) + extrasTotal;
                         return (
-                          <div key={idx} className={`flex items-center justify-between px-3 py-2 rounded-xl border ${t('bg-[#0A0A0A] border-[#1f1f1f]', 'bg-white border-[#E5E5E5]')}`}>
-                            <span className={`text-xs font-semibold ${t('text-white', 'text-[#1A1A1A]')}`}>{item.quantity}x {item.product.name}</span>
-                            <span className={`text-xs font-mono font-bold shrink-0 ${t('text-white', 'text-[#1A1A1A]')}`}>R$ {formatCurrency(lineTotal).replace('.', ',')}</span>
+                          <div key={idx} className={`flex items-center justify-between px-3 py-2 rounded-xl border ${t('bg-[#0A0A0A] border-[#1f1f1f]', 'bg-white border-[#EADFD8]')}`}>
+                            <span className={`text-xs font-semibold ${t('text-white', 'text-[#1C120E]')}`}>{item.quantity}x {item.product.name}</span>
+                            <span className={`text-xs font-mono font-bold shrink-0 ${t('text-white', 'text-[#1C120E]')}`}>R$ {formatCurrency(lineTotal).replace('.', ',')}</span>
                           </div>
                         );
                       })}
@@ -1823,9 +1823,9 @@ export default function PublicMenuPage() {
               )}
 
               {/* ---------- FOOTER ---------- */}
-              <div className={`pt-4 flex items-center justify-between gap-3 ${t('border-t border-[#262626]', 'border-t border-[#E5E5E5]')}`}>
+              <div className={`pt-4 flex items-center justify-between gap-3 ${t('border-t border-[#262626]', 'border-t border-[#EADFD8]')}`}>
                 <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4B5563]')}`}>Total a ser pago</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${t('text-[#93A5C4]', 'text-[#4A3B34]')}`}>Total a ser pago</p>
                   <p className="font-mono text-lg font-black text-[#FF6A00]">R$ {formatCurrency(finalTotal).replace('.', ',')}</p>
                 </div>
 
@@ -1833,7 +1833,7 @@ export default function PublicMenuPage() {
                   <button
                     type="button"
                     onClick={goToCheckoutStep2}
-                    className={`px-6 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors flex items-center gap-1.5 ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] hover:bg-[#E5E7EB] text-[#1A1A1A]')}`}
+                    className={`px-6 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors flex items-center gap-1.5 ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] hover:bg-[#EADFD8] text-[#1C120E]')}`}
                   >
                     <span>Prosseguir</span>
                     <ChevronRight className="w-4 h-4" />
@@ -1845,14 +1845,14 @@ export default function PublicMenuPage() {
                     <button
                       type="button"
                       onClick={handleCheckoutHeaderBack}
-                      className={`px-4 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] hover:bg-[#E5E7EB] text-[#1A1A1A]')}`}
+                      className={`px-4 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] hover:bg-[#EADFD8] text-[#1C120E]')}`}
                     >
                       Voltar
                     </button>
                     <button
                       type="button"
                       onClick={goToCheckoutStep3}
-                      className={`px-6 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors flex items-center gap-1.5 ${t('bg-[#262626] border border-[#3a3a3a] hover:bg-[#333] text-white', 'bg-[#E5E7EB] border border-[#D1D5DB] hover:bg-[#D1D5DB] text-[#1A1A1A]')}`}
+                      className={`px-6 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors flex items-center gap-1.5 ${t('bg-[#262626] border border-[#3a3a3a] hover:bg-[#333] text-white', 'bg-[#EADFD8] border border-[#D9C9BF] hover:bg-[#D9C9BF] text-[#1C120E]')}`}
                     >
                       <span>Prosseguir</span>
                       <ChevronRight className="w-4 h-4" />
@@ -1868,7 +1868,7 @@ export default function PublicMenuPage() {
                         setCheckoutError(null);
                         setCheckoutStep(2);
                       }}
-                      className={`px-4 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F3F4F6] border border-[#E5E5E5] hover:bg-[#E5E7EB] text-[#1A1A1A]')}`}
+                      className={`px-4 py-2.5 rounded-full text-xs font-black cursor-pointer transition-colors ${t('bg-[#141414] border border-[#262626] hover:bg-[#1f1f1f] text-white', 'bg-[#F5EDE7] border border-[#EADFD8] hover:bg-[#EADFD8] text-[#1C120E]')}`}
                     >
                       Voltar
                     </button>
