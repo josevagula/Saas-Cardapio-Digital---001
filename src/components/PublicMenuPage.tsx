@@ -1729,7 +1729,7 @@ export default function PublicMenuPage() {
                                     ? 'border-red-500/80 focus:border-red-500'
                                     : isValidNumber
                                     ? 'border-emerald-500/80 focus:border-emerald-500'
-                                    : t('border-[#262626] focus:border-[#FF6A00]', 'border-[#EADFD8] focus:border-[#C2410C]')
+                                    : t('border-[#262626] focus:border-[#FF6A00]', 'border-[#EADFD8] focus:border-[#EA580C]')
                                 }`}
                               />
                             </div>

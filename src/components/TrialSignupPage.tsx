@@ -202,7 +202,7 @@ export default function TrialSignupPage() {
                   type="checkbox"
                   checked={acceptedTerms}
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 shrink-0 accent-[#C2410C] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 shrink-0 accent-[#EA580C] cursor-pointer"
                 />
                 <label htmlFor="trial-terms" className="text-xs text-zu-muted leading-relaxed cursor-pointer">
                   Li e aceito os{' '}

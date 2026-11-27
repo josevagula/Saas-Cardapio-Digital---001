@@ -9,7 +9,7 @@ import { Check, Plus, Menu, X } from 'lucide-react';
 // Landing no novo design (handoff de 2026-11): hero laranja com seigaiha,
 // fundo claro, CTA e rodapé escuros. Textos e ações são os do site.
 
-const ACCENT = '#C2410C';
+const ACCENT = '#EA580C';
 
 // Fotos do handoff, otimizadas em public/img (400 e 800 px de largura).
 type Photo = 'california' | 'maki' | 'salmao' | 'travessa';
@@ -309,36 +309,18 @@ export default function LandingPages() {
                     ON-LINE
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-3 sm:gap-4 mt-4">
+                <div className="flex items-end justify-between gap-4 mt-5">
                   <div className="min-w-0">
-                    <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">FATURAMENTO HOJE</div>
-                    <div className="text-base sm:text-[22px] font-extrabold mt-1.5 tracking-[-0.02em]">R$ 2.480,00</div>
-                    <div className="text-[11px] sm:text-xs text-[#14733A] font-semibold mt-0.5">+18.4% vs ontem</div>
+                    <div className="text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">FATURAMENTO HOJE</div>
+                    <div className="text-[28px] sm:text-[34px] font-extrabold mt-1 tracking-[-0.02em] leading-none">R$ 2.480</div>
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">PEDIDOS ATIVOS</div>
-                    <div className="text-base sm:text-[22px] font-extrabold mt-1.5 tracking-[-0.02em]">14 em preparo</div>
-                    <div className="text-[11px] sm:text-xs text-zu-ink-3 mt-0.5">Tempo méd. 18 min</div>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">TICKET MÉDIO</div>
-                    <div className="text-base sm:text-[22px] font-extrabold mt-1.5 tracking-[-0.02em]">R$ 68,50</div>
-                    <div className="text-[11px] sm:text-xs font-semibold mt-0.5" style={{ color: ACCENT }}>IA Otimizado</div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">PEDIDOS</div>
+                    <div className="text-[28px] sm:text-[34px] font-extrabold mt-1 tracking-[-0.02em] leading-none">14</div>
                   </div>
                 </div>
                 <div className="mt-5">
-                  <div className="flex justify-between gap-3 text-[13px] font-bold">
-                    <span>Evolução do Faturamento Semanal</span>
-                    <span className="text-[#14733A] shrink-0">+28% do esperado</span>
-                  </div>
                   <LiveRevenueBars />
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F0E7E1] pt-4">
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold">#42 Combo Sashimi Premium + Coca 2L</div>
-                    <div className="text-xs text-zu-ink-3 mt-0.5">Cliente: Marcos Silva • Entrega Via WhatsApp</div>
-                  </div>
-                  <span className="bg-[#FDEBDD] text-[#9A3412] text-xs font-bold rounded-full px-3 py-1.5 whitespace-nowrap">Em Cozinha</span>
                 </div>
               </div>
             </motion.div>

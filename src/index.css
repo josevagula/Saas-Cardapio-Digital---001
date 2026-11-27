@@ -41,7 +41,7 @@
   --color-zu-line: #3A2A22;       /* bordas no escuro */
   --color-zu-line-light: #EADFD8; /* bordas no claro */
   --color-zu-muted: #C9B5AA;      /* texto secundário no escuro */
-  --color-zu-accent: #C2410C;     /* laranja principal */
+  --color-zu-accent: #EA580C;     /* laranja principal */
   --color-zu-accent-hi: #F0682A;  /* laranja de destaque / hover */
 }
 
@@ -72,16 +72,16 @@
 }
 .zu-btn-primary {
   min-height: 44px;
-  background-color: #C2410C;
+  background-color: #EA580C;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.35);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
   transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .zu-btn-primary:hover:not(:disabled) {
-  background-color: #A93A0B;
-  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.45);
+  background-color: #C2410C;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.45);
 }
 
 /* Seleção de texto e foco do site público */
