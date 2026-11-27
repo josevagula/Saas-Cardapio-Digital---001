@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import WhatsAppFloatingButton, { SUPPORT_WHATSAPP_URL } from './WhatsAppFloatingButton';
 import ZushyLogo, { publicImg } from './public/ZushyLogo';
 import Seigaiha from './public/Seigaiha';
-import { Check, Plus, Menu, X } from 'lucide-react';
+import { Check, Plus, Menu, X, ChevronRight, LayoutDashboard } from 'lucide-react';
 
 // Landing no novo design (handoff de 2026-11): hero laranja com seigaiha,
 // fundo claro, CTA e rodapé escuros. Textos e ações são os do site.
@@ -29,14 +29,14 @@ const BAR_CYCLE_SECONDS = [4.2, 4.8, 3.9, 4.6, 4.0, 5.0, 3.6];
 function LiveRevenueBars() {
   const reduceMotion = useReducedMotion();
   return (
-    <div className="flex items-end gap-2 sm:gap-3 h-[110px] mt-3.5">
+    <div className="flex items-end gap-2 h-[100px] mt-3">
       {BAR_HEIGHTS.map((h, i) => (
         <div key={BAR_DAYS[i]} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5">
           <motion.div
-            className="w-full rounded-t"
+            className="w-full rounded-t-lg"
             style={{
-              height: h,
-              background: i === 5 ? ACCENT : '#F1D5C8',
+              height: h * 0.8,
+              background: i === 5 ? `linear-gradient(to top, #C2410C, ${ACCENT}, #F97316)` : '#F1D5C8',
               originY: 1,
               scaleY: reduceMotion ? 1 : Math.max(15, h - BAR_SWING) / h,
             }}
@@ -49,7 +49,7 @@ function LiveRevenueBars() {
               delay: i * 0.2,
             }}
           />
-          <span className="text-[11px] text-zu-ink-3">{BAR_DAYS[i]}</span>
+          <span className="text-[9px] font-mono text-zu-ink-3">{BAR_DAYS[i]}</span>
         </div>
       ))}
     </div>
@@ -250,32 +250,36 @@ export default function LandingPages() {
             )}
           </header>
 
-          <div className="flex flex-wrap items-center gap-14 pt-12 sm:pt-16">
+          {/* Espaços e tamanhos de letra seguem o hero do site anterior
+              (título 60px em duas linhas, texto 16px, botões compactos). */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-12 sm:pt-16 lg:pt-20">
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98] }}
-              className="flex-[1_1_440px] min-w-0"
+              className="lg:col-span-7 min-w-0 space-y-6"
             >
-              <h1 className="text-[42px] sm:text-5xl lg:text-[60px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
-                Seu cardápio à altura das suas vendas.
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] leading-[1.1] font-extrabold tracking-[-0.03em]">
+                Seu cardápio à altura das suas <span className="text-zu-ink">vendas</span>.
               </h1>
-              <p className="mt-6 text-[17px] sm:text-[19px] leading-[1.6] max-w-[480px]">
+              <p className="text-base leading-relaxed max-w-xl text-white/90">
                 O Zushy transforma seu cardápio em uma experiência digital completa e te entrega um dashboard de vendas em tempo real.
               </p>
-              <div className="flex flex-wrap gap-3 mt-9">
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
                   type="button"
                   onClick={handleGoToTrial}
-                  className="min-h-[52px] px-7 rounded-[10px] bg-zu-ink text-white text-base font-bold hover:bg-black transition-colors cursor-pointer"
+                  className="min-h-12 px-6 rounded-[10px] bg-zu-ink text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/20 hover:bg-black hover:scale-[1.03] transition-all cursor-pointer"
                 >
                   Experimente 7 dias Grátis
+                  <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleEnterDemo}
-                  className="min-h-[52px] px-7 rounded-[10px] border-2 border-white text-white text-base font-bold hover:bg-white/10 transition-colors cursor-pointer"
+                  className="min-h-12 px-6 rounded-[10px] border-2 border-white bg-white/10 text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-white/20 hover:scale-[1.03] transition-all cursor-pointer"
                 >
+                  <LayoutDashboard className="w-4 h-4" />
                   Ver painel
                 </button>
               </div>
@@ -286,7 +290,7 @@ export default function LandingPages() {
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.15, ease: [0.21, 0.47, 0.32, 0.98] }}
-              className="flex-[1_1_460px] min-w-0"
+              className="lg:col-span-5 min-w-0"
             >
               <div
                 role="button"
@@ -300,27 +304,34 @@ export default function LandingPages() {
                     handleEnterDemo();
                   }
                 }}
-                className="bg-white text-zu-ink rounded-2xl p-4 sm:p-5 shadow-[0_24px_56px_rgba(40,15,5,0.35)] cursor-pointer transition-transform duration-200 hover:-translate-y-1"
+                className="bg-white/15 p-2.5 rounded-2xl border border-white/30 shadow-[0_24px_56px_rgba(40,15,5,0.35)] backdrop-blur-sm cursor-pointer transition-transform duration-200 hover:-translate-y-1"
               >
-                <div className="flex items-center justify-between text-[13px] text-zu-ink-3 pb-3.5 border-b border-[#F0E7E1]">
-                  <span>zushy.com/dashboard</span>
-                  <span className="flex items-center gap-1.5 font-bold text-[#14733A]">
-                    <span className="w-2 h-2 rounded-full bg-[#1FAA59]" />
+                <div className="bg-white px-4 py-2.5 rounded-xl flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: ACCENT }} />
+                    <span className="text-[10px] font-mono text-zu-ink-3 ml-2 truncate">zushy.com/dashboard</span>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold bg-[#FDEBDD] text-[#9A3412] px-2 py-0.5 rounded-full border border-[#F6C9AE]">
                     ON-LINE
                   </span>
                 </div>
-                <div className="flex items-end justify-between gap-4 mt-5">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">FATURAMENTO HOJE</div>
-                    <div className="text-[28px] sm:text-[34px] font-extrabold mt-1 tracking-[-0.02em] leading-none">R$ 2.480</div>
+                <div className="bg-white text-zu-ink p-4 sm:p-5 rounded-xl space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-zu-cream p-3 rounded-xl border border-zu-line-light">
+                      <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold">Faturamento hoje</span>
+                      <p className="text-base sm:text-lg font-extrabold mt-0.5 tracking-[-0.01em]">R$ 2.480,00</p>
+                    </div>
+                    <div className="bg-zu-cream p-3 rounded-xl border border-zu-line-light">
+                      <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold">Pedidos</span>
+                      <p className="text-base sm:text-lg font-extrabold mt-0.5 tracking-[-0.01em]" style={{ color: ACCENT }}>14 em preparo</p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-[11px] font-bold tracking-[0.06em] text-zu-ink-3">PEDIDOS</div>
-                    <div className="text-[28px] sm:text-[34px] font-extrabold mt-1 tracking-[-0.02em] leading-none">14</div>
+                  <div className="bg-zu-cream p-4 rounded-xl border border-zu-line-light">
+                    <span className="text-xs font-bold">Faturamento da semana</span>
+                    <LiveRevenueBars />
                   </div>
-                </div>
-                <div className="mt-5">
-                  <LiveRevenueBars />
                 </div>
               </div>
             </motion.div>
