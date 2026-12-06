@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { X, Plus, Minus, Trash2, Pencil, Save, AlertCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DeliveryMethod, Order, OrderItem, PaymentMethod, Product, SelectedExtra } from '../types';
-import { computeCartTotals, formatCurrency, formatOrderCode, getUnitPrice, lineTotal, safeNumber } from '../utils/formatters';
+import { computeCartTotals, formatCurrency, formatOrderCode, getUnitPrice, lineTotal, roundMoney, safeNumber } from '../utils/formatters';
 
 // Admin-only "Editar Pedido". Lives inside OrdersManager (the logged-in
 // admin panel), never on the public menu. AppContext.updateOrder refuses
@@ -55,17 +55,36 @@ export default function OrderEditModal({ order, onClose }: { order: Order; onClo
   const feeValue = deliveryMethod === 'delivery' ? Math.max(0, safeNumber(deliveryFee.replace(',', '.'))) : 0;
 
   // A coupon still in the list is re-applied to the new subtotal (so a
-  // percentage coupon follows the edit); otherwise the original discount
-  // amount is kept as a fixed value.
-  const couponForTotals = useMemo(() => {
-    if (order.couponCode) {
-      const c = coupons.find(cp => cp.code.toUpperCase() === order.couponCode!.toUpperCase());
-      if (c) return c;
-    }
-    return order.discountAmount > 0 ? { discountType: 'fixed', value: order.discountAmount } : null;
-  }, [coupons, order.couponCode, order.discountAmount]);
+  // percentage coupon follows the edit).
+  const realCoupon = useMemo(
+    () => (order.couponCode ? coupons.find(cp => cp.code.toUpperCase() === order.couponCode!.toUpperCase()) ?? null : null),
+    [coupons, order.couponCode]
+  );
 
-  const totals = computeCartTotals(lines, feeValue, couponForTotals);
+  // Admin "desconto extra", on top of the coupon. It's stored inside the
+  // order's single discountAmount, so on re-edit it's recovered as
+  // (saved discount − what the coupon gives on the saved items). Without a
+  // coupon still configured, the whole saved discount becomes the extra.
+  const [extraType, setExtraType] = useState<'fixed' | 'percentage'>('fixed');
+  const [extraValue, setExtraValue] = useState(() => {
+    const couponPart = realCoupon
+      ? computeCartTotals(order.items, safeNumber(order.deliveryFee), realCoupon).discountAmount
+      : 0;
+    const initial = roundMoney(Math.max(0, safeNumber(order.discountAmount) - couponPart));
+    return initial > 0 ? initial.toFixed(2).replace('.', ',') : '';
+  });
+
+  const base = computeCartTotals(lines, feeValue, realCoupon);
+  const extraNum = Math.max(0, safeNumber(extraValue.replace(',', '.')));
+  const extraDiscount = roundMoney(Math.min(
+    base.total,
+    extraType === 'percentage' ? (base.subtotal * Math.min(100, extraNum)) / 100 : extraNum
+  ));
+  const totals = {
+    ...base,
+    discountAmount: roundMoney(base.discountAmount + extraDiscount),
+    total: roundMoney(base.total - extraDiscount)
+  };
 
   const updateLine = (key: string, patch: Partial<OrderItem>) =>
     setLines(prev => prev.map(l => (l._key === key ? { ...l, ...patch } : l)));
@@ -359,12 +378,60 @@ export default function OrderEditModal({ order, onClose }: { order: Order; onClo
             </div>
           </section>
 
+          {/* Desconto */}
+          <section className="space-y-3">
+            <h4 className="text-xs font-mono font-bold text-[#FB923C] uppercase tracking-widest">Desconto</h4>
+            {realCoupon && base.discountAmount > 0 && (
+              <p className="text-[11px] text-[#A8A29A]">
+                Cupom {order.couponCode}: - R$ {formatCurrency(base.discountAmount)} (aplicado automaticamente)
+              </p>
+            )}
+            <div>
+              <label className={labelCls}>{realCoupon ? 'Desconto extra' : 'Desconto no pedido'}</label>
+              <div className="flex items-center gap-2">
+                <div className="flex rounded-lg overflow-hidden border border-[#2A211A] shrink-0">
+                  {(['fixed', 'percentage'] as const).map(t => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setExtraType(t)}
+                      className={`px-3 py-2 text-xs font-bold cursor-pointer transition-colors ${extraType === t ? 'bg-[#F97316] text-white' : 'bg-[#141210] text-slate-300 hover:bg-[#2A211A]'}`}
+                    >
+                      {t === 'fixed' ? 'R$' : '%'}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  value={extraValue}
+                  onChange={e => setExtraValue(e.target.value)}
+                  inputMode="decimal"
+                  placeholder={extraType === 'fixed' ? 'Ex.: 10,00' : 'Ex.: 10'}
+                  className={inputCls}
+                />
+                {extraValue && (
+                  <button type="button" className={smallBtn} title="Remover desconto" onClick={() => setExtraValue('')}>
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              {extraDiscount > 0 && (
+                <p className="text-[11px] text-[#FB923C] mt-1">
+                  - R$ {formatCurrency(extraDiscount)}
+                  {extraType === 'percentage' ? ' sobre o subtotal dos itens' : ''}
+                </p>
+              )}
+            </div>
+          </section>
+
           {/* Totais */}
           <section className="bg-[#0C0A08] border border-[#2A211A] rounded-xl p-4 font-mono text-xs space-y-1">
             <div className="flex justify-between text-[#A8A29A]"><span>Subtotal:</span><span>R$ {formatCurrency(totals.subtotal)}</span></div>
             {totals.deliveryFee > 0 && <div className="flex justify-between text-[#A8A29A]"><span>Taxa:</span><span>R$ {formatCurrency(totals.deliveryFee)}</span></div>}
-            {totals.discountAmount > 0 && (
-              <div className="flex justify-between text-[#A8A29A]"><span>Desconto{order.couponCode ? ` (${order.couponCode})` : ''}:</span><span>- R$ {formatCurrency(totals.discountAmount)}</span></div>
+            {base.discountAmount > 0 && (
+              <div className="flex justify-between text-[#A8A29A]"><span>Desconto (cupom {order.couponCode}):</span><span>- R$ {formatCurrency(base.discountAmount)}</span></div>
+            )}
+            {extraDiscount > 0 && (
+              <div className="flex justify-between text-[#A8A29A]"><span>{base.discountAmount > 0 ? 'Desconto extra' : 'Desconto'}:</span><span>- R$ {formatCurrency(extraDiscount)}</span></div>
             )}
             <div className="flex justify-between pt-1">
               <span className="text-[#A8A29A]">Total:</span>
