@@ -42,6 +42,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
+import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
 import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
 import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../utils/salesStats';
@@ -219,6 +220,7 @@ interface AppContextType {
   redeemReward: (customerPhone: string) => Promise<{ success: boolean; message: string }>;
   fetchCustomerLoyaltyHistory: (customerPhone: string) => Promise<LoyaltyHistoryItem[]>;
   addCoupon: (coupon: Coupon) => void;
+  deleteCoupon: (code: string) => void;
   addCategory: (category: Omit<Category, 'id'>) => Category;
   updateCategory: (category: Category) => void;
   deleteCategory: (id: string) => void;
@@ -453,6 +455,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // older in-flight save can never land after (and overwrite) a newer one.
   const syncedProductsRef = useRef<Map<string, Product>>(new Map());
   const productsSyncQueueRef = useRef<Promise<void>>(Promise.resolve());
+  // Categories, coupons and customers (tarefa 004): same diff-based save as
+  // products, but the state also records which account it belongs to and the
+  // keys the owner explicitly deleted. A save only ever deletes those keys —
+  // never "whatever isn't in the local list" (which wiped real rows when the
+  // list came empty or cut at 1000). Reset on every account load, when the
+  // sync gate closes and on entering the Demonstração (see resetTableSyncs).
+  const categoriesSyncRef = useRef<SyncState<Category>>(createSyncState<Category>());
+  const couponsSyncRef = useRef<SyncState<Coupon>>(createSyncState<Coupon>());
+  const customersSyncRef = useRef<SyncState<CustomerInfo>>(createSyncState<CustomerInfo>());
+  const resetTableSyncs = (ownerId: string | null, loaded?: { categories: Category[]; coupons: Coupon[]; customers: CustomerInfo[] }) => {
+    resetSyncState(categoriesSyncRef.current, ownerId, loaded?.categories ?? [], c => c.id);
+    resetSyncState(couponsSyncRef.current, ownerId, loaded?.coupons ?? [], c => c.code);
+    resetSyncState(customersSyncRef.current, ownerId, loaded?.customers ?? [], c => c.id);
+  };
   // True only while showing the landing page's "Demonstração" mock dataset.
   // Guards every sync-to-Supabase/localStorage effect below so demo
   // interactions never leak into (or read from) a real signed-in account.
@@ -500,6 +516,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // anything async happens, so no sync effect can fire against the
     // outgoing user's stale local state while this user's real data loads.
     syncGateUserIdRef.current = undefined;
+    resetTableSyncs(null);
 
     if (userId) {
       // A persisted Supabase session (e.g. after a page refresh) means this
@@ -531,6 +548,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setOrders(data.orders);
           setCoupons(data.coupons);
           setCustomers(data.customers);
+          resetTableSyncs(userId, data);
           setAnalytics(data.analytics ?? BLANK_ANALYTICS);
           setPlanStatus(mapSubscriptionStatus(data.subscriptionStatus, data.subscriptionPeriodEnd));
           setSubscriptionStatusRaw(data.subscriptionStatus);
@@ -692,7 +710,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
-      return retryUntilSuccess(() => syncCategories(userId, categories));
+      return retryUntilSuccess(() =>
+        enqueueTableSync(categoriesSyncRef.current, userId, categories, c => c.id,
+          (changed, removedIds) => syncCategories(userId, changed, removedIds),
+          { resendAllOnReorder: true })
+      );
     }
     safeSetLocalStorage(scopedKey('categories'), categories);
   }, [categories, workspaceReady, userId, isDemoMode, publicMenuSlug]);
@@ -841,7 +863,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
-      return retryUntilSuccess(() => syncCoupons(userId, coupons));
+      return retryUntilSuccess(() =>
+        enqueueTableSync(couponsSyncRef.current, userId, coupons, c => c.code,
+          (changed, removedCodes) => syncCoupons(userId, changed, removedCodes))
+      );
     }
     safeSetLocalStorage(scopedKey('coupons'), coupons);
   }, [coupons, workspaceReady, userId, isDemoMode, publicMenuSlug]);
@@ -849,7 +874,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
-      return retryUntilSuccess(() => syncCustomers(userId, customers));
+      return retryUntilSuccess(() =>
+        enqueueTableSync(customersSyncRef.current, userId, customers, c => c.id,
+          changed => syncCustomers(userId, changed))
+      );
     }
     safeSetLocalStorage(scopedKey('customers'), customers);
   }, [customers, workspaceReady, userId, isDemoMode, publicMenuSlug]);
@@ -1697,7 +1725,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addCoupon = (newCoupon: Coupon) => {
+    // Recreating a just-deleted code: it's back on screen, so it must not be
+    // deleted by the pending removal (diffForSync also guards this).
+    couponsSyncRef.current.pendingRemoved.delete(newCoupon.code);
     setCoupons(prev => [newCoupon, ...prev]);
+  };
+
+  // The only way a coupon is deleted in Supabase: the key is recorded here
+  // and the coupons save deletes exactly it (user_id + code).
+  const deleteCoupon = (code: string) => {
+    couponsSyncRef.current.pendingRemoved.add(code);
+    setCoupons(prev => prev.filter(c => c.code !== code));
   };
 
   const addCategory = (newCat: Omit<Category, 'id'>): Category => {
@@ -1714,6 +1752,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteCategory = (id: string) => {
+    // Recorded so the categories save deletes exactly this id (see
+    // categoriesSyncRef); nothing else is ever deleted from there.
+    categoriesSyncRef.current.pendingRemoved.add(id);
     setCategories(prev => prev.filter(c => c.id !== id));
   };
 
@@ -1784,6 +1825,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // from or write to a real account — even if one happens to already be
   // signed in on this browser (e.g. the owner testing their own account).
   const enterDemoMode = () => {
+    // Demo data must never be saved over (or delete from) a real account,
+    // even if one is signed in and the dashboard is later re-entered without
+    // a reload: nobody owns the save state until the next real account load.
+    resetTableSyncs(null);
     setIsDemoMode(true);
     setVisualConfig(INITIAL_VISUAL_CONFIG);
     setCategories(INITIAL_CATEGORIES);
@@ -1867,6 +1912,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       redeemReward,
       fetchCustomerLoyaltyHistory,
       addCoupon,
+      deleteCoupon,
       addCategory,
       updateCategory,
       deleteCategory

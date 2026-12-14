@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 export default function CouponsManager() {
-  const { coupons, addCoupon, setCoupons } = useApp();
+  const { coupons, addCoupon, deleteCoupon } = useApp();
 
   // Form Coupon states
   const [code, setCode] = useState('');
@@ -23,8 +23,16 @@ export default function CouponsManager() {
     e.preventDefault();
     if (!code || (!value && discountType !== 'free_delivery')) return;
 
+    const normalizedCode = code.toUpperCase().replace(/\s+/g, '');
+    // Só letras sem acento, números, _ e -: o código vira chave no banco e
+    // entra no filtro de exclusão; aspas ou barra quebrariam esse filtro.
+    if (!/^[A-Z0-9_-]{1,30}$/.test(normalizedCode)) {
+      alert('Código inválido: use só letras sem acento, números, "-" ou "_" (até 30 caracteres).');
+      return;
+    }
+
     const newCoupon: Coupon = {
-      code: code.toUpperCase().replace(/\s+/g, ''),
+      code: normalizedCode,
       discountType,
       value: discountType === 'free_delivery' ? 0 : parseFloat(value),
       minOrderValue: minOrderValue ? parseFloat(minOrderValue) : 0,
@@ -49,7 +57,7 @@ export default function CouponsManager() {
 
   const handleDeleteCoupon = (cCode: string) => {
     if (confirm(`Excluir o cupom "${cCode}" permanentemente?`)) {
-      setCoupons(prev => prev.filter(c => c.code !== cCode));
+      deleteCoupon(cCode);
     }
   };
 
