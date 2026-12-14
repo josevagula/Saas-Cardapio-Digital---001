@@ -87,7 +87,10 @@ export function NoriLeafIcon({ size = 20, className = '', color = 'currentColor'
 // from import.meta.env.BASE_URL (not a hardcoded "/") so it still resolves
 // correctly if the app is ever deployed under a sub-path, matching how Vite
 // itself rewrites public/ asset references in index.html.
-export const SUSHIOS_LOGO_DATA_URL = `${import.meta.env.BASE_URL}logo-zushy.png`;
+// img/logo-192.png (4 KB) no lugar do logo-zushy.png de 1,2 MB, que o celular
+// baixava em toda página. O PNG grande fica em public/ porque contas antigas
+// podem ter '/logo-zushy.png' salvo como logo no banco.
+export const SUSHIOS_LOGO_DATA_URL = `${import.meta.env.BASE_URL}img/logo-192.png`;
 
 // 5. Logo Emblem Container with the official Zushy logo image
 export function SushiLogoEmblem({ size = 32, className = '' }: { size?: number; className?: string }) {
