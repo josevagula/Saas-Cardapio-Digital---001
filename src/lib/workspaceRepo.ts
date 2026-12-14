@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { fetchAllPages, syncChangedRows } from './syncHelpers';
 import type {
   Category,
   Product,
@@ -272,29 +273,6 @@ const rowToVisualConfig = (r: any): VisualConfig => ({
   messageTemplates: r.message_templates ?? undefined
 });
 
-// Upserts every current row and deletes any row still owned by this user
-// that isn't in the current set anymore — keeps a table's contents an exact
-// mirror of local state without needing per-mutation insert/update/delete
-// wiring at every call site.
-async function syncRows(table: string, userId: string, rows: Record<string, any>[], onConflict: string, idColumn: string) {
-  if (rows.length > 0) {
-    const { error: upsertError } = await supabase.from(table).upsert(rows, { onConflict });
-    if (upsertError) {
-      throw new Error(`Failed to save ${table} to Supabase: ${upsertError.message}`);
-    }
-  }
-
-  let deleteQuery = supabase.from(table).delete().eq('user_id', userId);
-  if (rows.length > 0) {
-    const ids = rows.map(r => r[idColumn]);
-    deleteQuery = deleteQuery.not(idColumn, 'in', `(${ids.map(id => `"${id}"`).join(',')})`);
-  }
-  const { error: deleteError } = await deleteQuery;
-  if (deleteError) {
-    throw new Error(`Failed to prune removed ${table} rows in Supabase: ${deleteError.message}`);
-  }
-}
-
 export async function fetchWorkspace(userId: string): Promise<{
   visualConfig: VisualConfig | null;
   categories: Category[];
@@ -315,18 +293,28 @@ export async function fetchWorkspace(userId: string): Promise<{
     supabase.from('products').select('*').eq('user_id', userId).order('created_at', { ascending: true }),
     supabase.from('orders').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
     supabase.from('coupons').select('*').eq('user_id', userId),
-    supabase.from('customers').select('*').eq('user_id', userId),
+    // Paged past PostgREST's max_rows (1000): with a single select a
+    // restaurant with more customers only ever saw the first 1000 in the
+    // panel. Stable order (created_at, id) so pages don't shift; any page
+    // error fails the whole load, same as the other reads here.
+    fetchAllPages<any>((from, to) =>
+      supabase.from('customers').select('*').eq('user_id', userId)
+        .order('created_at', { ascending: true }).order('id', { ascending: true })
+        .range(from, to)
+    ).then(
+      data => ({ data, error: null as { message: string } | null }),
+      (err: unknown) => ({ data: null as any[] | null, error: { message: err instanceof Error ? err.message : String(err) } })
+    ),
     supabase.from('visual_configs').select('*').eq('user_id', userId).maybeSingle(),
     supabase.from('analytics_snapshots').select('*').eq('user_id', userId).maybeSingle(),
     supabase.from('profiles').select('subscription_status, subscription_current_period_end, billing_exempt').eq('id', userId).maybeSingle()
   ]);
 
-  // A failed read must never be treated as "this account has no data" — the
-  // caller mirrors whatever it receives back to Supabase (deleting rows that
-  // are missing locally), so silently downgrading an error into an empty
-  // array here would turn a transient network/Supabase hiccup into a
-  // permanent data-loss event for the account. Throw instead and let the
-  // caller retry without touching local state until a load actually succeeds.
+  // A failed read must never be treated as "this account has no data": the
+  // caller would show an empty panel and save edits on top of it. Saves no
+  // longer delete rows missing locally (only keys the owner explicitly
+  // deleted, see syncHelpers), but throwing and retrying until a load
+  // actually succeeds is still the safe behaviour.
   const failures: string[] = [];
   if (categoriesRes.error) failures.push(`categorias: ${categoriesRes.error.message}`);
   if (productsRes.error) failures.push(`produtos: ${productsRes.error.message}`);
@@ -372,13 +360,15 @@ export async function fetchSubscriptionStatus(userId: string): Promise<{ status:
   };
 }
 
-export const syncCategories = (userId: string, categories: Category[]) =>
-  syncRows('categories', userId, categories.map(c => categoryToRow(c, userId)), 'id', 'id');
+// Categories, coupons and customers save like products: only the rows that
+// changed, and deletes only for keys the owner explicitly removed on screen
+// (user_id + in, never "everything not in this list"). See syncHelpers.
+export const syncCategories = (userId: string, changed: Category[], removedIds: string[]) =>
+  syncChangedRows(supabase, 'categories', userId, changed.map(c => categoryToRow(c, userId)), 'id', 'id', removedIds);
 
 // Callers pass only the products that changed plus the ids explicitly
 // removed since the last confirmed save (see syncedProductsRef in
-// AppContext) — not routed through syncRows' "delete every row missing from
-// this list" prune. Every product embeds its photo (base64), so a full
+// AppContext) — never a "delete every row missing from this list" prune. Every product embeds its photo (base64), so a full
 // upsert is MBs and slow; while one was still in flight, a newer save (e.g.
 // the one carrying a just-added product) could finish first, and the older
 // save's prune — built from the list *without* that product — then deleted
@@ -406,8 +396,8 @@ export async function purgeTrashedProduct(userId: string, productId: string) {
   if (error) throw new Error(`Failed to permanently delete product in Supabase: ${error.message}`);
 }
 
-// Orders are append/update only — deliberately not routed through syncRows
-// above, which deletes any remote row missing from the local list. Order
+// Orders are append/update only — never deleted by a save (the old full-mirror save
+// "delete any remote row missing from the local list" is gone, tarefa 004). Order
 // history is a permanent record: it must survive a stale browser cache, a
 // failed fetch, or a bug in local state, none of which should ever be able
 // to erase a real past sale. The database enforces this too — see
@@ -450,11 +440,13 @@ export async function deleteOrderRow(orderId: string) {
   if (error) throw new Error(`Failed to delete order from Supabase: ${error.message}`);
 }
 
-export const syncCoupons = (userId: string, coupons: Coupon[]) =>
-  syncRows('coupons', userId, coupons.map(c => couponToRow(c, userId)), 'user_id,code', 'code');
+export const syncCoupons = (userId: string, changed: Coupon[], removedCodes: string[]) =>
+  syncChangedRows(supabase, 'coupons', userId, changed.map(c => couponToRow(c, userId)), 'user_id,code', 'code', removedCodes);
 
-export const syncCustomers = (userId: string, customers: CustomerInfo[]) =>
-  syncRows('customers', userId, customers.map(c => customerToRow(c, userId)), 'id', 'id');
+// Upsert only: the product has no "delete customer" action, so a customer
+// row is never deleted from here.
+export const syncCustomers = (userId: string, changed: CustomerInfo[]) =>
+  syncChangedRows(supabase, 'customers', userId, changed.map(c => customerToRow(c, userId)), 'id', 'id', []);
 
 // Resolves a public menu link (?menu=<slug>) to its owning account's
 // branding, catalog and active coupons, without requiring the viewer to be
@@ -775,7 +767,7 @@ export async function fetchLoyaltyRedemptionsTotal(ownerId: string, range: { sta
 }
 
 // --- Módulo Financeiro ---
-// Deliberately NOT part of fetchWorkspace/syncRows (unlike coupons/
+// Deliberately NOT part of fetchWorkspace/the workspace syncs (unlike coupons/
 // customers, which are small and always fully in memory): revenues and
 // expenses accumulate indefinitely over an account's life, so each screen
 // fetches only the period it's showing and writes one row at a time — same
