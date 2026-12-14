@@ -88,7 +88,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       title: '5. Cookies, Google Tag Manager e Google Analytics',
       blocks: [
-        { type: 'p', text: 'O site usa o Google Tag Manager e um aviso de cookies (CookieYes), que carregam em todas as páginas para registrar a sua escolha. Os cookies do Google Analytics, que medem o uso das páginas, só são gravados depois que você aceita no aviso. Até lá, o Google pode receber apenas dados técnicos básicos, como o endereço IP.' },
+        { type: 'p', text: 'O site do Zushy usa o Google Tag Manager e um aviso de cookies (CookieYes), que carregam nas páginas do Zushy (página inicial, cadastro, login e painel) para registrar a sua escolha. Eles não carregam no cardápio digital dos restaurantes, aberto pelos clientes para fazer pedidos. Os cookies do Google Analytics, que medem o uso das páginas, só são gravados depois que você aceita no aviso. Até lá, o Google pode receber apenas dados técnicos básicos, como o endereço IP.' },
         {
           type: 'ul',
           items: [
