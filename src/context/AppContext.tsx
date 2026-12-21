@@ -16,6 +16,7 @@ import { useAuth } from './AuthContext';
 import {
   fetchWorkspace,
   fetchSubscriptionStatus,
+  type BillingInfo,
   fetchPublicMenuBySlug,
   insertPublicOrder,
   incrementProductSales,
@@ -56,8 +57,10 @@ import { orderLocalDate } from '../components/financial/financeData';
 // active/cancelled flag the dashboard UI locks/unlocks on. A cancelled
 // subscription keeps access until the end of the period already paid (or of
 // the free trial), like any regular subscription site.
-const mapSubscriptionStatus = (status: string, periodEnd: string | null = null): 'active' | 'cancelled' => {
-  if (status === 'exempt' || status === 'trialing' || status === 'active') return 'active';
+// billing_exempt accounts (cortesia) are never locked, even when one that
+// chose to pay its custom price (Komy Sushi) is overdue.
+const mapSubscriptionStatus = (status: string, periodEnd: string | null = null, exempt = false): 'active' | 'cancelled' => {
+  if (exempt || status === 'exempt' || status === 'trialing' || status === 'active') return 'active';
   if (status === 'canceled' && periodEnd && new Date(periodEnd).getTime() > Date.now()) return 'active';
   return 'cancelled';
 };
@@ -151,6 +154,8 @@ interface AppContextType {
   // profiles.subscription_current_period_end: when access ends after a
   // cancellation (end of the paid month or of the free trial).
   subscriptionPeriodEnd: string | null;
+  // Monthly price a cortesia account may choose to pay (null = none).
+  customPlanPrice: number | null;
   confirmingCheckout: boolean;
   cancelPlan: () => Promise<void>;
   renewPlan: (card: CardPaymentInput) => Promise<{ firstChargeDate: string }>;
@@ -385,6 +390,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [subscriptionStatusRaw, setSubscriptionStatusRaw] = useState<string>('active');
   const [subscriptionPeriodEnd, setSubscriptionPeriodEnd] = useState<string | null>(null);
+  // profiles.billing_custom_price of a cortesia account that may pay it
+  // voluntarily (Komy Sushi): shows "Pagar plano" instead of "Plano cortesia".
+  const [customPlanPrice, setCustomPlanPrice] = useState<number | null>(null);
+  const applyBilling = (b: BillingInfo) => {
+    setPlanStatus(mapSubscriptionStatus(b.status, b.periodEnd, b.exempt));
+    setSubscriptionStatusRaw(b.status);
+    setSubscriptionPeriodEnd(b.periodEnd);
+    setCustomPlanPrice(b.customPrice);
+  };
   // True while waiting for Asaas to confirm a checkout the user just completed.
   const [confirmingCheckout, setConfirmingCheckout] = useState(false);
   const [publicView, setPublicView] = useState<PublicView>(() => {
@@ -532,9 +546,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setCoupons(data.coupons);
           setCustomers(data.customers);
           setAnalytics(data.analytics ?? BLANK_ANALYTICS);
-          setPlanStatus(mapSubscriptionStatus(data.subscriptionStatus, data.subscriptionPeriodEnd));
-          setSubscriptionStatusRaw(data.subscriptionStatus);
-          setSubscriptionPeriodEnd(data.subscriptionPeriodEnd);
+          applyBilling(data.billing);
           setWorkspaceReady(true);
           syncGateUserIdRef.current = userId;
         })
@@ -562,11 +574,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let attempts = 0;
     const check = () => {
       fetchSubscriptionStatus(userId)
-        .then(({ status, periodEnd }) => {
+        .then((billing) => {
           if (cancelled) return;
-          setPlanStatus(mapSubscriptionStatus(status, periodEnd));
-          setSubscriptionStatusRaw(status);
-          setSubscriptionPeriodEnd(periodEnd);
+          applyBilling(billing);
+          const { status } = billing;
           const stillPending = status === 'incomplete' || status === 'canceled' || status === 'past_due';
           if (waitForWebhook && stillPending && ++attempts < 20) {
             setTimeout(check, 3000);
@@ -1724,10 +1735,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // away and re-reads the status (access lasts until the paid period ends).
   const reloadSubscriptionStatus = async () => {
     if (!userId) return;
-    const { status, periodEnd } = await fetchSubscriptionStatus(userId);
-    setPlanStatus(mapSubscriptionStatus(status, periodEnd));
-    setSubscriptionStatusRaw(status);
-    setSubscriptionPeriodEnd(periodEnd);
+    applyBilling(await fetchSubscriptionStatus(userId));
   };
   const cancelPlan = async () => {
     await cancelSubscription();
@@ -1830,6 +1838,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       planStatus,
       subscriptionStatusRaw,
       subscriptionPeriodEnd,
+      customPlanPrice,
       confirmingCheckout,
       cancelPlan,
       renewPlan,

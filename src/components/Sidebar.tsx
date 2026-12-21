@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
+import PlanRenewalOverlay from './PlanRenewalOverlay';
 import { useAuth } from '../context/AuthContext';
 import { useSyncPending } from '../lib/retry';
 import {
@@ -32,7 +34,12 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) {
-  const { currentView, setCurrentView, visualConfig, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode } = useApp();
+  const { currentView, setCurrentView, visualConfig, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode, customPlanPrice } = useApp();
+  // Cortesia account with a custom price (Komy Sushi): may pay voluntarily.
+  const [payPlanOpen, setPayPlanOpen] = useState(false);
+  const customPriceLabel = customPlanPrice
+    ? `R$ ${customPlanPrice.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+    : '';
   const subscriptionCancellable = ['trialing', 'active', 'past_due'].includes(subscriptionStatusRaw);
   const accessUntil = subscriptionPeriodEnd ? new Date(subscriptionPeriodEnd).toLocaleDateString('pt-BR') : null;
   const { logout } = useAuth();
@@ -268,14 +275,23 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
         </button>
 
         {!isDemoMode && (
-          subscriptionStatusRaw === 'exempt' ? (
+          subscriptionStatusRaw === 'exempt' && customPlanPrice ? (
+            <button
+              onClick={() => setPayPlanOpen(true)}
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] text-[#FB923C] hover:opacity-80 transition-all font-bold cursor-pointer"
+            >
+              <span>Pagar plano · {customPriceLabel}/mês</span>
+            </button>
+          ) : subscriptionStatusRaw === 'exempt' ? (
             <div className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] text-[#A8A29A] font-semibold">
               <span>Plano cortesia</span>
             </div>
           ) : subscriptionCancellable ? (
             <button
               onClick={() => {
-                const until = accessUntil ? ` Você continua com acesso até ${accessUntil}.` : '';
+                const until = customPlanPrice
+                  ? ' Sua conta volta para o plano cortesia e continua liberada.'
+                  : accessUntil ? ` Você continua com acesso até ${accessUntil}.` : '';
                 if (window.confirm(`Tem certeza que deseja cancelar sua assinatura? Nenhuma nova cobrança será feita no seu cartão.${until}`)) {
                   cancelPlan()
                     .then(() => window.alert('Assinatura cancelada.'))
@@ -287,7 +303,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
               className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] text-[#6B655C] hover:text-red-400 transition-all font-semibold cursor-pointer"
             >
               <ShieldAlert className="w-3 h-3" />
-              <span>Cancelar assinatura</span>
+              <span>{customPlanPrice ? `Plano ${customPriceLabel}/mês · Cancelar` : 'Cancelar assinatura'}</span>
             </button>
           ) : (
             <div className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] text-red-400 font-bold">
@@ -300,6 +316,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
             </div>
           )
         )}
+        {payPlanOpen && createPortal(<PlanRenewalOverlay onClose={() => setPayPlanOpen(false)} />, document.body)}
       </div>
     </aside>
   );

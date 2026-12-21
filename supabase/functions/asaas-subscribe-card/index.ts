@@ -5,6 +5,10 @@
 //     'trialing'). Returning subscribers (cancelled / overdue): charged today.
 //   - Card data is only forwarded to Asaas over HTTPS. It is NEVER stored or
 //     logged here: only the Asaas customer/subscription ids are saved.
+//   - Cortesia accounts (billing_exempt) with a billing_custom_price (Komy
+//     Sushi, R$ 80) may pay voluntarily: charged today at that price, no trial.
+//     They are never locked either way; if the subscription ends they simply
+//     go back to "Plano cortesia".
 //   - Rate-limited per account (billing_card_attempts) against card testing.
 import {
   addDays, addMonths, asaas, corsHeaders, endOfDayBR, getAdmin, getUser, json,
@@ -53,12 +57,18 @@ Deno.serve(async (req) => {
 
     const { data: profile, error: profileError } = await admin
       .from("profiles")
-      .select("nome, telefone, subscription_status, asaas_subscription_id, asaas_customer_id, billing_exempt")
+      .select("nome, telefone, subscription_status, asaas_subscription_id, asaas_customer_id, billing_exempt, billing_custom_price")
       .eq("id", user.id)
       .maybeSingle();
     if (profileError || !profile) return json({ error: "Falha ao carregar dados da conta." }, 500);
-    if (profile.billing_exempt) return json({ error: "Sua conta tem plano cortesia, sem cobrança." }, 409);
-    if (profile.subscription_status === "trialing" || profile.subscription_status === "active") {
+    const customPrice = Number(profile.billing_custom_price) > 0 ? Number(profile.billing_custom_price) : null;
+    if (profile.billing_exempt && !customPrice) return json({ error: "Sua conta tem plano cortesia, sem cobrança." }, 409);
+    // Cortesia account paying its custom price: no trial, charged today.
+    const optionalPaid = Boolean(profile.billing_exempt && customPrice);
+    const planValue = optionalPaid ? customPrice! : PLAN_VALUE;
+    // (A cortesia account's leftover status means nothing without a subscription.)
+    const live = profile.subscription_status === "trialing" || profile.subscription_status === "active";
+    if (live && (!optionalPaid || profile.asaas_subscription_id)) {
       return json({ error: "Sua assinatura já está ativa." }, 409);
     }
 
@@ -90,7 +100,7 @@ Deno.serve(async (req) => {
       await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
     }
 
-    const firstTime = !profile.asaas_subscription_id;
+    const firstTime = !profile.asaas_subscription_id && !optionalPaid;
     const today = todayBR();
     const nextDueDate = firstTime ? addDays(today, TRIAL_DAYS) : today;
     const remoteIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || undefined;
@@ -102,7 +112,7 @@ Deno.serve(async (req) => {
         body: {
           customer: customerId,
           billingType: "CREDIT_CARD",
-          value: PLAN_VALUE,
+          value: planValue,
           nextDueDate,
           cycle: "MONTHLY",
           description: "Zushy - Plano Mensal (cardápio digital + painel)",
@@ -130,7 +140,7 @@ Deno.serve(async (req) => {
       asaas_subscription_id: subscription.id,
       subscription_status: firstTime ? "trialing" : "active",
       subscription_current_period_end: endOfDayBR(firstTime ? nextDueDate : addMonths(today, 1)),
-      subscription_price_id: "asaas_monthly_127",
+      subscription_price_id: optionalPaid ? `asaas_custom_${planValue}` : "asaas_monthly_127",
     }).eq("id", user.id);
     if (saveError) {
       // The subscription exists in Asaas; the SUBSCRIPTION_CREATED webhook
