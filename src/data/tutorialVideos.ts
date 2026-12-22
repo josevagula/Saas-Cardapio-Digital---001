@@ -30,53 +30,53 @@ export const TUTORIAL_MODULES: TutorialModule[] = [
   {
     id: 'primeiros-passos',
     title: 'Primeiros Passos',
-    subtitle: 'Configure seu delivery em minutos',
+    subtitle: 'Deixe o cardápio com a cara do seu restaurante',
     coverFrom: '#C2410C',
     coverTo: '#F97316',
     emoji: '🚀',
     lessons: [
-      { id: 'pp-1', title: 'Boas-vindas ao Zushy', description: 'Um tour rápido pelo painel e tudo o que você pode fazer com ele.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` },
-      { id: 'pp-2', title: 'Configurando os dados do restaurante', description: 'Nome, telefone, endereço, horário de funcionamento e taxa de entrega.', duration: '10:53', videoUrl: `${SAMPLE}/ElephantsDream.mp4`, thumbnail: `${SAMPLE}/images/ElephantsDream.jpg` },
-      { id: 'pp-3', title: 'Personalizando o visual do cardápio', description: 'Logo, banner, cores e estilo das categorias.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerBlazes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerBlazes.jpg` }
+      { id: 'pp-1', title: 'Boas-vindas ao Zushy — O que você vai aprender', description: 'Conheça os quatro módulos da série e o que você vai aprender em cada um.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` },
+      { id: 'pp-2', title: 'Sua marca no cardápio — Visual + funcionamento', description: 'Logo, banner, cores, horário de atendimento, taxa de entrega, WhatsApp e Pix.', duration: '10:53', videoUrl: `${SAMPLE}/ElephantsDream.mp4`, thumbnail: `${SAMPLE}/images/ElephantsDream.jpg` },
+      { id: 'pp-3', title: 'Como o cliente faz o pedido — Do cardápio ao WhatsApp', description: 'Veja o pedido pelo lado do cliente: produto, carrinho, checkout e a mensagem no WhatsApp.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerBlazes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerBlazes.jpg` }
     ]
   },
   {
     id: 'cardapio',
-    title: 'Montando o Cardápio',
-    subtitle: 'Categorias, produtos e adicionais',
+    title: 'Cardápio que Vende',
+    subtitle: 'Monte um cardápio pensado para vender mais',
     coverFrom: '#9A3412',
     coverTo: '#EA580C',
     emoji: '🍣',
     lessons: [
-      { id: 'ca-1', title: 'Criando categorias', description: 'Organize seu cardápio em categorias e defina a ordem de exibição.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
-      { id: 'ca-2', title: 'Cadastrando produtos com foto', description: 'Nome, descrição, preço, promoção e imagem dos seus pratos.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
-      { id: 'ca-3', title: 'Oferta no carrinho', description: 'Aumente o ticket médio com a oferta especial no carrinho.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerJoyrides.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerJoyrides.jpg` }
+      { id: 'ca-1', title: 'Categorias e produtos', description: 'Organize as categorias e cadastre produtos com descrição, preço e foto.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
+      { id: 'ca-2', title: 'Promoções e adicionais', description: 'Use preço promocional e produtos adicionais para aumentar o valor de cada pedido.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
+      { id: 'ca-3', title: 'Combos e oferta no carrinho', description: 'Monte combos promocionais e sugira produtos no carrinho para aumentar o ticket médio.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerJoyrides.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerJoyrides.jpg` }
     ]
   },
   {
     id: 'pedidos',
-    title: 'Gestão de Pedidos',
-    subtitle: 'Do recebimento à entrega',
+    title: 'Operação',
+    subtitle: 'Cuide dos pedidos no dia a dia',
     coverFrom: '#7C2D12',
     coverTo: '#DC2626',
     emoji: '🛵',
     lessons: [
-      { id: 'pe-1', title: 'Recebendo e aceitando pedidos', description: 'Fluxo dos status: em preparação, saiu para entrega e entregue.', duration: '14:48', videoUrl: `${SAMPLE}/Sintel.mp4`, thumbnail: `${SAMPLE}/images/Sintel.jpg` },
-      { id: 'pe-2', title: 'Mensagens automáticas no WhatsApp', description: 'Como editar e enviar as mensagens de atualização para o cliente.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerBlazes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerBlazes.jpg` },
-      { id: 'pe-3', title: 'Impressão automática de pedidos', description: 'Conectando a impressora Bluetooth e configurando as vias.', duration: '12:14', videoUrl: `${SAMPLE}/TearsOfSteel.mp4`, thumbnail: `${SAMPLE}/images/TearsOfSteel.jpg` }
+      { id: 'pe-1', title: 'Pedidos ao vivo', description: 'Receba, aceite e despache os pedidos em tempo real e avise o cliente pelo WhatsApp.', duration: '14:48', videoUrl: `${SAMPLE}/Sintel.mp4`, thumbnail: `${SAMPLE}/images/Sintel.jpg` },
+      { id: 'pe-2', title: 'Editar pedidos e mensagens', description: 'Corrija itens, aplique descontos e personalize as mensagens enviadas ao cliente.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerBlazes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerBlazes.jpg` },
+      { id: 'pe-3', title: 'Impressora Bluetooth', description: 'Conecte a impressora Bluetooth e configure a impressão automática dos pedidos.', duration: '12:14', videoUrl: `${SAMPLE}/TearsOfSteel.mp4`, thumbnail: `${SAMPLE}/images/TearsOfSteel.jpg` }
     ]
   },
   {
     id: 'vendas',
-    title: 'Vender Mais',
-    subtitle: 'Fidelidade, cupons e análises',
+    title: 'Gestão e Crescimento',
+    subtitle: 'Faça o cliente voltar e acompanhe seus resultados',
     coverFrom: '#B45309',
     coverTo: '#F59E0B',
     emoji: '📈',
     lessons: [
-      { id: 've-1', title: 'Clube de fidelidade', description: 'Configure pontos e prêmios para fazer o cliente voltar.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
-      { id: 've-2', title: 'Criando cupons de desconto', description: 'Desconto fixo, percentual e frete grátis.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
-      { id: 've-3', title: 'Lendo o Dashboard e o Analytics', description: 'Entenda faturamento, ticket médio e produtos mais vendidos.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` }
+      { id: 've-1', title: 'Fidelidade e cupons', description: 'Configure pontos, prêmios e cupons de desconto para fazer o cliente voltar.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
+      { id: 've-2', title: 'Seus números', description: 'Entenda o Dashboard, o Analytics Avançado e o Financeiro para saber se está lucrando.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
+      { id: 've-3', title: 'IA e Mercados', description: 'Crie promoções com o Sushi AI Studio e venda no atacado para mercados.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` }
     ]
   }
 ];
