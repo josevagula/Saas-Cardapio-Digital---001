@@ -124,7 +124,7 @@ export default function TutorialVideos() {
               {totalWatched === 0 ? 'Começar agora' : 'Continuar assistindo'}
             </button>
             <div className="text-xs text-[#A8A29A]">
-              <p className="text-[#F5F0EA] font-semibold truncate max-w-xs">{nextUp.lesson.title}</p>
+              <p className="text-[#F5F0EA] font-semibold max-w-xs">{nextUp.lesson.title}</p>
               <p>{nextUp.module.title}</p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function TutorialVideos() {
                 </span>
                 <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/85 via-black/50 to-transparent pt-12">
                   <h4 className="font-display font-extrabold text-white text-sm leading-tight">{m.title}</h4>
-                  <p className="text-[10px] text-white/70 mt-0.5 line-clamp-2">{m.subtitle}</p>
+                  <p className="text-[10px] text-white/70 mt-0.5">{m.subtitle}</p>
                   <div className="flex items-center justify-between text-[10px] text-white/80 mt-2 font-mono">
                     <span>{m.lessons.length} aulas</span>
                     <span>{done}/{m.lessons.length}</span>
@@ -301,7 +301,7 @@ function LessonPlayer({ moduleId, lessonId, watched, onSelect, onToggleWatched, 
           Voltar aos módulos
         </button>
         <span className="text-[#2A211A]">|</span>
-        <span className="text-[11px] text-[#A8A29A] truncate">Módulo {moduleNumber} · {module.title}</span>
+        <span className="text-[11px] text-[#A8A29A] min-w-0">Módulo {moduleNumber} · {module.title}</span>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6 p-4 sm:p-6 md:p-8">
@@ -366,7 +366,7 @@ function LessonPlayer({ moduleId, lessonId, watched, onSelect, onToggleWatched, 
               <ChevronLeft className="w-5 h-5 text-[#FB923C] shrink-0" />
               <span className="min-w-0">
                 <span className="block text-[10px] text-[#A8A29A] uppercase font-mono">Anterior</span>
-                <span className="block text-xs font-bold text-[#F5F0EA] truncate">{prev?.lesson.title ?? '—'}</span>
+                <span className="block text-xs font-bold text-[#F5F0EA]">{prev?.lesson.title ?? '—'}</span>
               </span>
             </button>
             <button
@@ -380,7 +380,7 @@ function LessonPlayer({ moduleId, lessonId, watched, onSelect, onToggleWatched, 
             >
               <span className="min-w-0">
                 <span className="block text-[10px] text-orange-100 uppercase font-mono">Próxima aula</span>
-                <span className="block text-xs font-bold truncate">{next?.lesson.title ?? 'Você chegou ao fim!'}</span>
+                <span className="block text-xs font-bold">{next?.lesson.title ?? 'Você chegou ao fim!'}</span>
               </span>
               <ChevronRight className="w-5 h-5 shrink-0" />
             </button>
@@ -440,7 +440,7 @@ function LessonPlayer({ moduleId, lessonId, watched, onSelect, onToggleWatched, 
                                 <Circle className="w-4 h-4 text-[#4A3F36] shrink-0" />
                               )}
                               <span className="flex-1 min-w-0">
-                                <span className={`block text-xs truncate ${active ? 'font-bold text-[#FB923C]' : 'text-slate-200'}`}>
+                                <span className={`block text-xs ${active ? 'font-bold text-[#FB923C]' : 'text-slate-200'}`}>
                                   {li + 1}. {l.title}
                                 </span>
                               </span>

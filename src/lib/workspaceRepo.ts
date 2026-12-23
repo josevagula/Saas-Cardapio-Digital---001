@@ -273,6 +273,35 @@ const rowToVisualConfig = (r: any): VisualConfig => ({
   messageTemplates: r.message_templates ?? undefined
 });
 
+const BILLING_COLUMNS = 'subscription_status, subscription_current_period_end, billing_exempt, billing_custom_price, asaas_subscription_id';
+
+export interface BillingInfo {
+  status: string;
+  periodEnd: string | null;
+  // profiles.billing_exempt: never locked by the paywall, whatever the status.
+  exempt: boolean;
+  // profiles.billing_custom_price: a cortesia account that may choose to pay
+  // this monthly price (Komy Sushi, R$ 80). null = plain cortesia / normal plan.
+  customPrice: number | null;
+}
+
+// billing_exempt accounts (customers from before Asaas billing) are reported
+// as 'exempt' — unless one with a custom price is currently paying, in which
+// case its real status (trialing/active/past_due) shows so it can cancel.
+// Once that subscription ends ('canceled'), it reads 'exempt' again.
+function resolveBilling(row: any): BillingInfo {
+  const raw = (row?.subscription_status as string | undefined) ?? 'trialing';
+  const exempt = Boolean(row?.billing_exempt);
+  const customPrice = Number(row?.billing_custom_price) > 0 ? Number(row.billing_custom_price) : null;
+  const paying = Boolean(row?.asaas_subscription_id) && ['trialing', 'active', 'past_due'].includes(raw);
+  return {
+    status: exempt && !(customPrice && paying) ? 'exempt' : raw,
+    periodEnd: (row?.subscription_current_period_end as string | null | undefined) ?? null,
+    exempt,
+    customPrice: exempt ? customPrice : null,
+  };
+}
+
 export async function fetchWorkspace(userId: string): Promise<{
   visualConfig: VisualConfig | null;
   categories: Category[];
@@ -281,8 +310,7 @@ export async function fetchWorkspace(userId: string): Promise<{
   coupons: Coupon[];
   customers: CustomerInfo[];
   analytics: SalesAnalytics | null;
-  subscriptionStatus: string;
-  subscriptionPeriodEnd: string | null;
+  billing: BillingInfo;
 }> {
   const [categoriesRes, productsRes, ordersRes, couponsRes, customersRes, visualConfigRes, analyticsRes, profileRes] = await Promise.all([
     supabase.from('categories').select('*').eq('user_id', userId),
@@ -307,7 +335,7 @@ export async function fetchWorkspace(userId: string): Promise<{
     ),
     supabase.from('visual_configs').select('*').eq('user_id', userId).maybeSingle(),
     supabase.from('analytics_snapshots').select('*').eq('user_id', userId).maybeSingle(),
-    supabase.from('profiles').select('subscription_status, subscription_current_period_end, billing_exempt').eq('id', userId).maybeSingle()
+    supabase.from('profiles').select(BILLING_COLUMNS).eq('id', userId).maybeSingle()
   ]);
 
   // A failed read must never be treated as "this account has no data": the
@@ -337,27 +365,21 @@ export async function fetchWorkspace(userId: string): Promise<{
     coupons: (couponsRes.data || []).map(rowToCoupon),
     customers: (customersRes.data || []).map(rowToCustomer),
     analytics: analyticsRes.data ? (analyticsRes.data.data as SalesAnalytics) : null,
-    // billing_exempt accounts (customers from before Asaas billing) are
-    // reported as 'exempt': never charged, never locked by the paywall.
-    subscriptionStatus: profileRes.data?.billing_exempt ? 'exempt' : ((profileRes.data?.subscription_status as string | undefined) ?? 'trialing'),
-    subscriptionPeriodEnd: (profileRes.data?.subscription_current_period_end as string | null | undefined) ?? null
+    billing: resolveBilling(profileRes.data)
   };
 }
 
 // Re-checks just the billing status, used after the browser returns from the
 // Asaas Checkout (or after cancelling) so the dashboard unlocks/locks
 // immediately instead of waiting for the next full page load.
-export async function fetchSubscriptionStatus(userId: string): Promise<{ status: string; periodEnd: string | null }> {
+export async function fetchSubscriptionStatus(userId: string): Promise<BillingInfo> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('subscription_status, subscription_current_period_end, billing_exempt')
+    .select(BILLING_COLUMNS)
     .eq('id', userId)
     .maybeSingle();
   if (error) throw new Error(`Falha ao verificar status da assinatura: ${error.message}`);
-  return {
-    status: data?.billing_exempt ? 'exempt' : ((data?.subscription_status as string | undefined) ?? 'trialing'),
-    periodEnd: (data?.subscription_current_period_end as string | null | undefined) ?? null
-  };
+  return resolveBilling(data);
 }
 
 // Categories, coupons and customers save like products: only the rows that

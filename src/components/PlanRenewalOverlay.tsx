@@ -37,8 +37,13 @@ const inputClass =
   'w-full px-3 py-2.5 bg-[#0C0A08] border border-[#2A211A] rounded-lg text-sm text-white placeholder-[#6B655C] focus:outline-none focus:border-[#FB923C] transition-colors';
 const labelClass = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-[#A8A29A] mb-1';
 
-export default function PlanRenewalOverlay() {
-  const { renewPlan, setLoggedIn, setCurrentView, subscriptionStatusRaw, confirmingCheckout } = useApp();
+// With onClose it opens as a dismissible window for a cortesia account that
+// chose to pay its custom price ("Pagar plano" in the Sidebar, Komy Sushi):
+// charged today, monthly after that, and the panel is never locked.
+export default function PlanRenewalOverlay({ onClose }: { onClose?: () => void } = {}) {
+  const { renewPlan, setLoggedIn, setCurrentView, subscriptionStatusRaw, confirmingCheckout, customPlanPrice } = useApp();
+  const optionalPlan = Boolean(onClose && customPlanPrice);
+  const priceLabel = `R$ ${(optionalPlan ? customPlanPrice! : 127).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
   const { logout } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -53,7 +58,7 @@ export default function PlanRenewalOverlay() {
 
   // 'incomplete' is a brand-new account that never subscribed: it gets the
   // 7 free days. Anyone else (cancelled / overdue) is renewing and pays today.
-  const neverSubscribed = subscriptionStatusRaw === 'incomplete';
+  const neverSubscribed = !optionalPlan && subscriptionStatusRaw === 'incomplete';
   const firstCharge = new Date();
   firstCharge.setDate(firstCharge.getDate() + 7);
   const firstChargeLabel = firstCharge.toLocaleDateString('pt-BR');
@@ -95,6 +100,10 @@ export default function PlanRenewalOverlay() {
         postalCode: onlyDigits(cep),
         addressNumber: addressNumber.trim(),
       });
+      if (optionalPlan) {
+        window.alert(`Pagamento aprovado! Seu plano de ${priceLabel}/mês está ativo.`);
+        onClose?.();
+      }
     } catch (err: any) {
       setError(err.message || 'Não foi possível concluir o pagamento agora. Tente novamente.');
       setLoading(false);
@@ -123,11 +132,13 @@ export default function PlanRenewalOverlay() {
           <div className="flex items-center justify-center gap-2 mb-1">
             <SushiLogoEmblem size={20} />
             <h2 className="text-lg font-black text-[#F5F0EA] font-display">
-              {neverSubscribed ? 'Ative seus 7 dias grátis' : 'Renove seu plano'}
+              {optionalPlan ? 'Pagar plano' : neverSubscribed ? 'Ative seus 7 dias grátis' : 'Renove seu plano'}
             </h2>
           </div>
           <p className="text-xs text-[#A8A29A] mt-1">
-            {neverSubscribed
+            {optionalPlan
+              ? `A cobrança de ${priceLabel} é feita hoje no cartão e depois todo mês. Cancele quando quiser: seu painel continua liberado.`
+              : neverSubscribed
               ? `Nada é cobrado hoje. A primeira cobrança de R$ 127 será em ${firstChargeLabel}. Cancele quando quiser antes disso.`
               : 'A cobrança de R$ 127 é feita hoje no cartão e o painel é liberado na hora. Seus dados continuam salvos.'}
           </p>
@@ -204,7 +215,7 @@ export default function PlanRenewalOverlay() {
             ) : (
               <>
                 <Lock className="w-4 h-4" />
-                <span>{neverSubscribed ? 'Começar teste grátis' : 'Pagar R$ 127 e liberar'}</span>
+                <span>{optionalPlan ? `Pagar ${priceLabel}/mês` : neverSubscribed ? 'Começar teste grátis' : 'Pagar R$ 127 e liberar'}</span>
               </>
             )}
           </button>
@@ -216,6 +227,15 @@ export default function PlanRenewalOverlay() {
         </form>
 
         <div className="px-6 pb-5">
+          {optionalPlan ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[11px] text-[#A8A29A] hover:text-[#F5F0EA] transition-all font-semibold cursor-pointer"
+          >
+            <span>Agora não</span>
+          </button>
+          ) : (
           <button
             type="button"
             onClick={async () => {
@@ -228,6 +248,7 @@ export default function PlanRenewalOverlay() {
             <LogOut className="w-3.5 h-3.5" />
             <span>Sair da Sessão</span>
           </button>
+          )}
         </div>
       </div>
     </div>
