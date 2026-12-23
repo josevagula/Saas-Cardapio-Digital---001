@@ -48,7 +48,7 @@ import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
 import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../utils/salesStats';
 import { calculatePointsEarned, hasUnlockedReward, pointsAfterRedemption, computeLoyaltyByPhone, buildLoyaltyHistory, type CustomerLoyaltyStats, type LoyaltyHistoryItem } from '../utils/loyalty';
-import { formatOrderCode, computeCartTotals } from '../utils/formatters';
+import { formatOrderCode, computeCartTotals, newCustomerId } from '../utils/formatters';
 import { handleOrderReceivedForPrinting, handleOrderConfirmedForPrinting } from '../lib/printing/printBridge';
 import { setWatchedPrinters } from '../lib/printing/printService';
 import { orderLocalDate } from '../components/financial/financeData';
@@ -1124,7 +1124,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         );
       } else {
         const newCust: CustomerInfo = {
-          id: `cust-${Math.floor(100 + Math.random() * 900)}`,
+          id: newCustomerId(),
           name: customer.name,
           phone: customer.phone,
           email: customer.email || `${customer.name.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,
@@ -1409,7 +1409,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         );
       }
       const newCust: CustomerInfo = {
-        id: `cust-${Math.floor(100 + Math.random() * 900)}`,
+        id: newCustomerId(),
         name: order.customerName,
         phone: order.customerPhone,
         email: order.customerEmail || `${order.customerName.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,
@@ -1698,7 +1698,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : c);
         }
         const newCust: CustomerInfo = {
-          id: `cust-${Math.floor(100 + Math.random() * 900)}`,
+          id: newCustomerId(),
           name: updated.customerName,
           phone: updated.customerPhone,
           email: updated.customerEmail || `${updated.customerName.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,

@@ -21,6 +21,7 @@ import {
   DELETE_BATCH_SIZE,
   type SyncState
 } from '../src/lib/syncHelpers';
+import * as formatters from '../src/utils/formatters';
 
 // ---------- fake Supabase ----------
 type Call = { table: string; op: 'delete' | 'upsert'; eq: [string, unknown][]; inFilter: [string, unknown[]] | null; rows?: any[]; onConflict?: string };
@@ -311,6 +312,55 @@ async function main() {
       if (++n === 2) return { data: null, error: { message: 'timeout' } };
       return { data: table(3000).slice(from, to + 1), error: null };
     }), /timeout/);
+  });
+
+  // ---------- id de cliente novo ----------
+  // O save manda só a linha nova com on conflict (id): um id repetido grava por
+  // cima do cliente antigo, sem erro. As expressões de id saem do AppContext de
+  // verdade, para o teste falhar se alguém voltar a sortear cust-<100..999>.
+  const appContext = readFileSync(join(import.meta.dirname, '..', 'src', 'context', 'AppContext.tsx'), 'utf8');
+  const idExprs = [...appContext.matchAll(/const newCust: CustomerInfo = \{\s*id: (.+),\r?\n/g)].map(m => m[1]);
+  const newCustomerId = (formatters as Record<string, unknown>).newCustomerId as (() => string) | undefined;
+  const makeId = (expr: string): string => new Function('newCustomerId', `return ${expr}`)(newCustomerId);
+
+  await test('cliente novo não grava por cima de cliente antigo, mesmo com o sorteio repetido', async () => {
+    assert.equal(idExprs.length, 3, 'pontos do AppContext que criam cliente');
+    const realRandom = Math.random;
+    Math.random = () => 400 / 900; // o sorteio antigo dava cust-500
+    try {
+      for (const expr of idExprs) {
+        const db = new Map<string, Cat>([['cust-500', { id: 'cust-500', name: 'Isabela antiga' }], ['cust-501', { id: 'cust-501', name: 'Outro' }]]);
+        const st = createSyncState<Cat>();
+        const loadedRows = [...db.values()];
+        resetSyncState(st, USER_A, loadedRows, catKey);
+        const created = [{ id: makeId(expr), name: 'Nova 1' }, { id: makeId(expr), name: 'Nova 2' }];
+        const { client, calls } = makeFakeClient();
+        await runTableSync(st, USER_A, [...loadedRows, ...created], catKey, (changed) => saveCustomers(client, USER_A)(changed));
+        calls.forEach(c => c.rows!.forEach(r => db.set(r.id, { id: r.id, name: r.name })));
+        assert.equal(db.get('cust-500')!.name, 'Isabela antiga', 'cliente antigo intacto');
+        assert.equal(db.size, 4, 'dois antigos + dois novos');
+        assert.deepEqual(calls.flatMap(c => c.rows!.map(r => r.id)), created.map(c => c.id), 'antigos não são regravados');
+      }
+    } finally {
+      Math.random = realRandom;
+    }
+  });
+
+  await test('id de cliente novo: 20 mil sem repetir, fora da faixa antiga, com e sem randomUUID', () => {
+    const check = () => {
+      const ids = Array.from({ length: 20000 }, () => makeId(idExprs[0]));
+      assert.equal(new Set(ids).size, ids.length);
+      assert.ok(ids.every(id => /^cust-[a-z0-9-]{12,}$/.test(id) && !/^cust-\d+$/.test(id)));
+    };
+    check();
+    // http sem TLS não tem crypto.randomUUID
+    const own = Object.getOwnPropertyDescriptor(crypto, 'randomUUID');
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try { check(); } finally {
+      if (own) Object.defineProperty(crypto, 'randomUUID', own);
+      else delete (crypto as any).randomUUID;
+    }
+    assert.match(makeId(idExprs[0]), /^cust-[0-9a-f]{8}-[0-9a-f-]{27}$/);
   });
 
   // ---------- asserção global e checagem do código ----------

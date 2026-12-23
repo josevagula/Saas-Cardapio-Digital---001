@@ -100,3 +100,14 @@ export function parseCashAmount(val: string): number {
 
   return parseFloat(cleaned) || 0;
 }
+
+// customers.id is a GLOBAL primary key shared by every restaurant, so it must
+// be unique platform-wide. The old `cust-<100..999>` (900 values) collided
+// within a few dozen customers and the save then failed forever — same bug
+// the order id had (see createOrder in AppContext).
+export function newCustomerId(): string {
+  const rand = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+  return `cust-${rand}`;
+}
