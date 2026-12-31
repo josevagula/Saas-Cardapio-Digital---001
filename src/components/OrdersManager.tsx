@@ -10,6 +10,7 @@ import { DEFAULT_PRINTING_CONFIG } from '../data/mockData';
 import MessageTemplatesModal from './MessageTemplatesModal';
 import OrderEditModal from './OrderEditModal';
 import { getMessageTemplates, fillMessageTemplate } from '../utils/messageTemplates';
+import { whatsappMessageUrl } from '../utils/whatsappLink';
 import {
   Check,
   Truck,
@@ -105,11 +106,12 @@ export default function OrdersManager() {
     setTimeout(() => setPrintFeedback(prev => (prev?.id === order.id ? null : prev)), 4000);
   };
 
-  // Simulated WhatsApp State
+  // Status message about to be sent to the customer's WhatsApp
   const [selectedOrderForWhats, setSelectedOrderForWhats] = useState<Order | null>(null);
   const [showMessagesEditor, setShowMessagesEditor] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   const [customWhatsText, setCustomWhatsText] = useState('');
+  const whatsUrl = selectedOrderForWhats ? whatsappMessageUrl(selectedOrderForWhats.customerPhone, customWhatsText) : null;
 
   const tabs: { id: OrderStatus; label: string; icon: any; color: string; hoverColor: string }[] = [
     { id: 'preparing', label: 'Em Preparação', icon: TrendingUp, color: 'bg-blue-500 text-white', hoverColor: 'hover:bg-blue-600' },
@@ -199,8 +201,8 @@ export default function OrdersManager() {
     }
   };
 
-  // Generate Automated WhatsApp message based on current status
-  const triggerWhatsAppSimulator = (order: Order) => {
+  // Prepares the WhatsApp message for the order's current status
+  const openWhatsAppMessage = (order: Order) => {
     // Opening text comes from the editable templates ("Editar Mensagens");
     // the order summary below is still appended automatically.
     const templates = getMessageTemplates(visualConfig);
@@ -248,7 +250,7 @@ export default function OrdersManager() {
       text += `🏬 *Método:* Retirada no balcão\n`;
     }
 
-    text += `\n📱 Acompanhe o status e fale com o atendimento em caso de dúvidas: ${window.location.origin}/menu`;
+    text += `\n📱 Qualquer dúvida, é só responder esta mensagem.`;
 
     setCustomWhatsText(text);
     setSelectedOrderForWhats(order);
@@ -475,7 +477,7 @@ export default function OrdersManager() {
               </button>
 
               <button
-                onClick={() => triggerWhatsAppSimulator(order)}
+                onClick={() => openWhatsAppMessage(order)}
                 className="p-2 rounded-lg bg-[#1F1209] text-[#F97316] border border-[#4A2A10] hover:bg-[#2A180C] transition-colors cursor-pointer"
                 title="Enviar Status WhatsApp"
               >
@@ -819,7 +821,7 @@ export default function OrdersManager() {
 
       {editingOrder && <OrderEditModal order={editingOrder} onClose={() => setEditingOrder(null)} />}
 
-      {/* WHATSAPP AUTOMATION SIMULATOR DIALOG */}
+      {/* STATUS MESSAGE → customer's WhatsApp */}
       {selectedOrderForWhats && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-[#141210] rounded-2xl border border-[#2A211A] w-full max-w-lg shadow-2xl overflow-hidden flex flex-col text-slate-100">
@@ -827,8 +829,8 @@ export default function OrdersManager() {
               <div className="flex items-center gap-2.5">
                 <MessageSquare className="w-5 h-5 fill-white" />
                 <div>
-                  <h3 className="font-display font-bold">Simulador de WhatsApp Sushi</h3>
-                  <p className="text-[10px] text-orange-100 font-mono uppercase tracking-wider">Mapeamento de Automação de Status</p>
+                  <h3 className="font-display font-bold">Avisar o cliente no WhatsApp</h3>
+                  <p className="text-[10px] text-orange-100 font-mono uppercase tracking-wider">Status do pedido</p>
                 </div>
               </div>
               <button 
@@ -840,15 +842,17 @@ export default function OrdersManager() {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="flex items-center gap-2.5 text-xs text-slate-300 bg-[#1F1209] p-3 rounded-xl border border-[#4A2A10]">
-                <AlertCircle className="w-4.5 h-4.5 text-[#FB923C] shrink-0" />
-                <span>
-                  O sistema Sushi dispara webhooks integrados com a API do WhatsApp Business oficial do estabelecimento para atualizar o cliente instantaneamente.
-                </span>
-              </div>
+              {whatsUrl ? (
+                <p className="text-xs text-slate-300">Confira a mensagem e abra a conversa. O envio é feito por você, no WhatsApp.</p>
+              ) : (
+                <div role="alert" className="flex items-center gap-2.5 text-xs text-red-300 bg-red-500/10 p-3 rounded-xl border border-red-500/30">
+                  <AlertCircle className="w-4.5 h-4.5 text-red-400 shrink-0" />
+                  <span>O telefone deste pedido não é válido. Confira o DDD e o número em “Editar pedido” e tente de novo.</span>
+                </div>
+              )}
 
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Destinatário Celular</label>
+                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Celular do cliente</label>
                 <div className="flex items-center gap-2 bg-[#181512] px-3 py-2 rounded-lg text-slate-200 border border-[#2A211A] text-sm font-mono">
                   <Phone className="w-3.5 h-3.5 text-[#FB923C]" />
                   <span>{selectedOrderForWhats.customerPhone} ({selectedOrderForWhats.customerName})</span>
@@ -856,7 +860,7 @@ export default function OrdersManager() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Conteúdo da Mensagem Automatizada</label>
+                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Mensagem</label>
                 <textarea
                   rows={8}
                   value={customWhatsText}
@@ -874,16 +878,19 @@ export default function OrdersManager() {
                 Cancelar
               </button>
 
-              <button
-                onClick={() => {
-                  alert("Notificação enviada com sucesso no simulador Sushi!");
-                  setSelectedOrderForWhats(null);
-                }}
-                className="flex items-center gap-1.5 px-4 py-2 btn-sushi-primary text-white text-xs font-bold shadow-md cursor-pointer"
-              >
-                <span>Enviar Notificação</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </button>
+              {/* A real link, not window.open: the browser never blocks it. */}
+              {whatsUrl && (
+                <a
+                  href={whatsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setSelectedOrderForWhats(null)}
+                  className="flex items-center gap-1.5 px-4 py-2 btn-sushi-primary text-white text-xs font-bold shadow-md cursor-pointer"
+                >
+                  <span>Abrir no WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           </div>
         </div>
