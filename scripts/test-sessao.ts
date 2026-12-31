@@ -98,6 +98,30 @@ async function main() {
     assert.equal(db.ops.length, before, 'nada muda, nada é enviado');
   });
 
+  await test('adoção: o cadastro do banco vence, só o campo vazio é preenchido; edição do dono em cliente carregado vale', async () => {
+    const db = fakeCustomers([
+      { id: 'cheio', user_id: 'A', name: 'Nome Real', phone: '1', email: 'real@x.com', address: 'Endereço Real', loyalty_points: 5, order_count: 1 },
+      { id: 'vazio', user_id: 'A', name: 'Bia', phone: '2', email: null, address: null, loyalty_points: 0, order_count: 0 }
+    ]);
+    const state = createSyncState<Cust>();
+    resetSyncState(state, 'A', [], c => c.id);
+    const fromOrder = { name: 'Nome do Pedido', email: 'pedido@x.com', address: 'Endereço do Pedido' };
+    let screen = [cust('n1', '1', fromOrder), cust('n2', '2', fromOrder)];
+    const save = () => enqueueTableSync(state, 'A', screen, c => c.id, changed =>
+      saveCustomersAdopting(db.client, 'A', changed, c => state.synced.has(c.id), toRow, (localId, existing) => {
+        screen = screen.map(c => (c.id === localId ? adoptCustomer(c, existing) : c));
+      }));
+    const fields = (c: any) => [c.id, c.name, c.email, c.address];
+    const expected = [['cheio', 'Nome Real', 'real@x.com', 'Endereço Real'], ['vazio', 'Bia', 'pedido@x.com', 'Endereço do Pedido']];
+    await save();
+    await save();
+    assert.deepEqual(screen.map(fields), expected, 'tela');
+    assert.deepEqual(db.rows.map(fields), expected, 'banco');
+    screen = screen.map(c => (c.id === 'cheio' ? { ...c, name: 'Corrigido', address: 'Rua Nova' } : c));
+    await save();
+    assert.deepEqual(fields(db.rows[0]), ['cheio', 'Corrigido', 'real@x.com', 'Rua Nova'], 'edição do dono');
+  });
+
   await test('linha criada entre a busca e a gravação: a nova tentativa adota', async () => {
     const db = fakeCustomers([], { beforeUpsert: () => db.rows.push({ id: 'banco', user_id: 'A', name: 'Ana', phone: '1', email: null, address: null, loyalty_points: 5, order_count: 1 }) });
     const adopted: string[] = [];

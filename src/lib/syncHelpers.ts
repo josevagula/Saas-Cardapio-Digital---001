@@ -124,7 +124,7 @@ export async function syncChangedRows(
 // user_id + phone. A match is adopted: the row that already exists is updated
 // and `onAdopt` puts its id on screen. Nothing is deleted or inserted twice; if
 // the row appears between the lookup and the save, the retry finds it.
-export interface CustomerIdentity { id: string; phone: string; email?: string; address?: string }
+export interface CustomerIdentity { id: string; phone: string; name?: string; email?: string; address?: string }
 
 export async function saveCustomersAdopting<T extends CustomerIdentity>(
   client: SupabaseLike,
@@ -139,7 +139,7 @@ export async function saveCustomersAdopting<T extends CustomerIdentity>(
   const adopted: [string, CustomerIdentity][] = [];
   for (const item of changed) {
     if (isKnown(item)) { toSave.push(item); continue; }
-    const { data, error } = await client.from('customers').select('id, phone, email, address')
+    const { data, error } = await client.from('customers').select('id, phone, name, email, address')
       .eq('user_id', userId).eq('phone', item.phone).limit(1);
     if (error) throw new Error(`Failed to look up customers in Supabase: ${error.message}`);
     const existing = data?.[0] as CustomerIdentity | undefined;
@@ -154,11 +154,18 @@ export async function saveCustomersAdopting<T extends CustomerIdentity>(
   adopted.forEach(([localId, existing]) => onAdopt(localId, existing));
 }
 
-// The name on screen wins (it comes from the order being handled, like the
-// checkout does); the e-mail and address already in the database are only
-// completed, never replaced by the made-up e-mail or a blank.
+// What the database already has wins: the local copy was filled from an order,
+// and anyone can order with someone else's phone. Only blanks are completed.
+// The owner's own edits aren't touched by this: a customer already loaded is
+// saved as it is on screen, without going through the lookup.
 export function adoptCustomer<T extends CustomerIdentity>(local: T, existing: CustomerIdentity): T {
-  return { ...local, id: existing.id, email: existing.email || local.email, address: local.address || existing.address || '' };
+  return {
+    ...local,
+    id: existing.id,
+    name: existing.name || local.name,
+    email: existing.email || local.email,
+    address: existing.address || local.address || ''
+  };
 }
 
 // One save of one table, meant to run inside state.queue. The diff is taken
