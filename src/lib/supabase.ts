@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { guardAccountRequests } from './accountRequests';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -14,9 +15,11 @@ if (!isSupabaseConfigured) {
 // Falls back to a syntactically valid placeholder so the app doesn't crash at
 // import time when the env vars aren't set yet — real calls will just fail
 // with a clear network/auth error that the login/signup forms already handle.
+const publicKey = supabaseAnonKey || 'placeholder-anon-key';
 export const supabase: SupabaseClient = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-anon-key'
+  publicKey,
+  { global: { fetch: guardAccountRequests(publicKey, (input, init) => fetch(input, init)) } }
 );
 
 // Signs out this browser only (tarefa 009): the owner leaving on the phone must

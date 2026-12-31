@@ -47,7 +47,8 @@ export function waitForPendingSaves(timeoutMs: number): Promise<boolean> {
 // cancelled, instead of giving up silently after one failed attempt — a
 // single failed save (or account data load) must never look to the user like
 // their data just vanished.
-export function retryUntilSuccess(fn: () => Promise<void>): () => void {
+// `isSave: false` is for loads: nothing of the user's would be lost by them.
+export function retryUntilSuccess(fn: () => Promise<void>, { isSave = true }: { isSave?: boolean } = {}): () => void {
   let cancelled = false;
   // Guards against double-counting: markPending() runs on every attempt
   // (including retries), but a call to retryUntilSuccess() should only ever
@@ -55,14 +56,16 @@ export function retryUntilSuccess(fn: () => Promise<void>): () => void {
   let counted = false;
 
   const markPending = () => {
-    if (!counted) {
+    if (isSave && !counted) {
       counted = true;
+      activeSaves.add(cancel);
       setPending(pendingCount + 1);
     }
   };
   const markDone = () => {
     if (counted) {
       counted = false;
+      activeSaves.delete(cancel);
       setPending(pendingCount - 1);
     }
   };
@@ -83,9 +86,19 @@ export function retryUntilSuccess(fn: () => Promise<void>): () => void {
     });
   };
 
-  attempt(0);
-  return () => {
+  const cancel = () => {
     cancelled = true;
     markDone();
   };
+
+  attempt(0);
+  return cancel;
+}
+
+// Stops every save still being retried. For when the account they belong to is
+// no longer signed in: they'd fail forever, or run later against data that was
+// already reloaded (e.g. credit points of an order whose "entregue" was lost).
+const activeSaves = new Set<() => void>();
+export function abandonPendingSaves() {
+  [...activeSaves].forEach(cancel => cancel());
 }

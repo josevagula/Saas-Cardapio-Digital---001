@@ -43,7 +43,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { loadWithRetry } from '../lib/publicMenuLoad';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
-import { retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
+import { abandonPendingSaves, retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
 import { createAccountGate, closeGate, openGate, isCurrentLoad, type AccountGate } from '../lib/accountGate';
 import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
 import { buildFallbackPromoReport } from '../lib/promoFallback';
@@ -247,7 +247,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // browser's saved workspace data can be isolated per account below —
   // otherwise two accounts sharing a device/browser would see each other's
   // (or the built-in demo's) products/orders/etc.
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, sessionEnded } = useAuth();
   const userId = user?.id ?? null;
   // Present only on a public menu link (?menu=<slug>) — resolves to that
   // specific account's data via Supabase below, regardless of who's viewing
@@ -469,6 +469,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // the account (accountReload) even if the signed-in user never changed.
   const demoDataInStateRef = useRef(false);
   const [accountReload, setAccountReload] = useState(0);
+  // The account whose panel was last open in this tab (null = none).
+  const openAccountRef = useRef<string | null>(null);
+  // The account in the panel is no longer the signed-in one: it left, its
+  // session ended, or another one took over. Without a session nothing can be
+  // saved, so the panel must close instead of accepting edits that would only
+  // exist in this browser (tarefa 009).
+  const leaveAccount = () => {
+    abandonPendingSaves();
+    if (userId || isDemoMode) return;
+    setIsAdmin(true);
+    setLoggedIn(false);
+    setCurrentView('home');
+    if (sessionEnded) setPublicView('login');
+  };
   // The exact Order objects last confirmed saved in Supabase, by id. The
   // orders sync effect upserts only orders whose object differs from this
   // (i.e. changed locally since) instead of the whole history: each order's
@@ -560,6 +574,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const epoch = closeGate(syncGateRef.current);
     demoDataInStateRef.current = false;
     resetTableSyncs(null);
+    if (openAccountRef.current && openAccountRef.current !== userId) leaveAccount();
+    openAccountRef.current = userId;
 
     if (userId) {
       // A persisted Supabase session (e.g. after a page refresh) means this
@@ -600,7 +616,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setWorkspaceReady(true);
           openGate(syncGateRef.current, userId, epoch);
         });
-      });
+      }, { isSave: false });
     }
     setRedeemedByPhone({});
     setWorkspaceReady(true);

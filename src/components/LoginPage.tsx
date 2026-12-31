@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
 import ZushyLogo from './public/ZushyLogo';
+import SessionEndedNotice from './SessionEndedNotice';
 import { ArrowLeft, Mail, Lock, KeyRound } from 'lucide-react';
 
 function getErrorMessage(error: unknown, fallback: string): string {
@@ -252,6 +253,8 @@ export default function LoginPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar para o início
           </button>
+
+          <SessionEndedNotice />
 
           {step === 'login' && (
             <div className="zu-auth-card p-8 sm:p-10 space-y-6">
