@@ -457,6 +457,25 @@ export async function fetchOrderById(userId: string, orderId: string): Promise<O
   return data ? rowToOrder(data) : null;
 }
 
+// Used to find orders missed while offline (see orderCatchup.ts): first only
+// the ids of a short period, oldest first, then just the missing orders.
+export async function fetchOrderIdsSince(userId: string, since: string): Promise<string[]> {
+  const rows = await fetchAllPages<{ id: string }>((from, to) =>
+    supabase.from('orders').select('id').eq('user_id', userId).gte('created_at', since)
+      .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, to));
+  return rows.map(r => r.id);
+}
+
+export async function fetchOrdersByIds(userId: string, ids: string[]): Promise<Order[]> {
+  const orders: Order[] = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    const { data, error } = await supabase.from('orders').select('*').eq('user_id', userId).in('id', ids.slice(i, i + 20));
+    if (error) throw new Error(`Failed to fetch orders from Supabase: ${error.message}`);
+    orders.push(...(data ?? []).map(rowToOrder));
+  }
+  return orders;
+}
+
 // Permanently removes one order. The DB policy only allows this for the
 // order's own owner and only while its status is 'cancelled' — a delete
 // attempted on anything else is rejected there, not just here.

@@ -38,13 +38,16 @@ import {
   syncCustomers,
   syncVisualConfig,
   syncAnalytics,
-  fetchOrderById
+  fetchOrderById,
+  fetchOrderIdsSince,
+  fetchOrdersByIds
 } from '../lib/workspaceRepo';
 import { supabase } from '../lib/supabase';
 import { loadWithRetry } from '../lib/publicMenuLoad';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { abandonPendingSaves, retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
 import { createAccountGate, closeGate, openGate, isCurrentLoad, type AccountGate } from '../lib/accountGate';
+import { createOrderCatchup, withOrderNumber } from '../lib/orderCatchup';
 import { adoptCustomer, createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
 import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
@@ -732,7 +735,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   //
   // The realtime payload's row content is deliberately NOT trusted for the
   // order itself — only its id is used, to then fetch that order fresh via
-  // fetchOrderById (a plain REST select). `items` embeds a full product per
+  // fetchOrdersByIds (a plain REST select). `items` embeds a full product per
   // line (images included) and can be large; postgres_changes/logical
   // replication payloads have their own size ceiling, and when a big `items`
   // value didn't fully arrive, rowToOrder's `r.items || []` silently turned
@@ -759,15 +762,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // the realtime INSERT handler below, the "Confirmado" auto-print, and the
   // manual Imprimir button (OrdersManager), since any of those can fire
   // within that same window.
+  const orderCatchupRef = useRef<ReturnType<typeof createOrderCatchup> | null>(null);
   const ensureOrderNumber = async (order: Order): Promise<Order> => {
     if (order.orderNumber != null || !userId) return order;
     for (let attempt = 0; attempt < 11; attempt++) {
-      const fresh = await fetchOrderById(userId, order.id);
-      if (!fresh) return order;
-      if (fresh.orderNumber != null || attempt === 10) {
-        syncedOrdersRef.current.set(fresh.id, fresh);
-        setOrders(prev => prev.map(o => (o.id === fresh.id ? fresh : o)));
-        return fresh;
+      let fresh: Order | null = null;
+      try {
+        fresh = await fetchOrderById(userId, order.id);
+        if (!fresh) return order;
+      } catch {
+        // Internet dropped again: print with the provisional code rather than not at all.
+      }
+      const orderNumber = fresh?.orderNumber;
+      if (orderNumber != null) {
+        if (syncGateRef.current.openFor === userId) {
+          const saved = syncedOrdersRef.current.get(order.id);
+          const numbered = saved && saved.orderNumber == null ? { ...saved, orderNumber } : undefined;
+          if (numbered) syncedOrdersRef.current.set(order.id, numbered);
+          setOrders(prev => withOrderNumber(prev, order.id, orderNumber, saved, numbered));
+        }
+        return { ...order, orderNumber };
       }
       await new Promise(resolve => setTimeout(resolve, 500));
     }
@@ -776,28 +790,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isAdmin || !userId || isDemoMode || publicMenuSlug) return;
+    // Same path for an order announced live and for one missed while offline
+    // (see orderCatchup.ts, tarefa 010). Nothing reaches the screen or the
+    // printer once another account, or none, took over.
+    let current = true;
+    const isReady = () => current && syncGateRef.current.openFor === userId;
+    const catchup = createOrderCatchup({
+      isReady,
+      isKnown: id => syncedOrdersRef.current.has(id),
+      fetchIdsSince: since => fetchOrderIdsSince(userId, since),
+      fetchByIds: ids => fetchOrdersByIds(userId, ids),
+      add: order => {
+        syncedOrdersRef.current.set(order.id, order);
+        setOrders(prev => (prev.some(o => o.id === order.id) ? prev : [order, ...prev]));
+      },
+      print: order => {
+        ensureOrderNumber(order).then(incoming => {
+          if (!isReady()) return;
+          handleOrderReceivedForPrinting(incoming, formatOrderCode(incoming), visualConfigRef.current.printingConfig, visualConfigRef.current.logoUrl, visualConfigRef.current.establishmentName);
+        });
+      }
+    });
+    orderCatchupRef.current = catchup;
+    const onOnline = () => catchup.check();
+    const onVisible = () => { if (document.visibilityState === 'visible') catchup.checkIfOlderThan(30_000); };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
     const channel = supabase
       .channel(`orders-live-${userId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders', filter: `user_id=eq.${userId}` }, (payload: any) => {
-        const incomingId = payload.new?.id;
-        if (!incomingId) return;
-        fetchOrderById(userId, incomingId).then(async base => {
-          if (!base) return null;
-          syncedOrdersRef.current.set(base.id, base);
-          setOrders(prev => (prev.some(o => o.id === base.id) ? prev : [base, ...prev]));
-          return ensureOrderNumber(base);
-        }).then(incoming => {
-          if (!incoming) return;
-          handleOrderReceivedForPrinting(incoming, formatOrderCode(incoming), visualConfigRef.current.printingConfig, visualConfigRef.current.logoUrl, visualConfigRef.current.establishmentName);
-        }).catch(() => {
-          // Couldn't confirm the full row — do nothing rather than risk
-          // adding a hollow order to local state (which syncOrders would
-          // then persist). The next fetchWorkspace/reload will pick it up.
-        });
+        if (payload.new?.id) catchup.arrived(payload.new.id);
       })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+      // SUBSCRIBED comes again after every reconnection.
+      .subscribe(status => { if (status === 'SUBSCRIBED') catchup.check(); });
+    return () => {
+      current = false;
+      catchup.stop();
+      orderCatchupRef.current = null;
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+      supabase.removeChannel(channel);
+    };
   }, [isAdmin, userId, isDemoMode, publicMenuSlug]);
+
+  // The channel usually connects before the account finishes loading; what was
+  // announced or inserted meanwhile is picked up here.
+  useEffect(() => {
+    if (workspaceReady) orderCatchupRef.current?.check();
+  }, [workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   // Keeps every saved printer's connection watched for the whole admin
   // session — deliberately global (not scoped to the Impressão screen's own

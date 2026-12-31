@@ -3,6 +3,7 @@
 // (see updateOrderStatus and the orders realtime subscription) instead of
 // reaching into printService/queue internals directly.
 import { Order, PrintingConfig } from '../../types';
+import { claimOnce } from './claimOnce';
 import { printOrderOnPrinter, wasAutoPrinted, markAutoPrinted } from './printService';
 
 // Deliberately does NOT filter by current connection status. Any status
@@ -19,11 +20,14 @@ function printOnAllConnectedPrinters(order: Order, orderCode: string, config: Pr
   config.printers.forEach(p => printOrderOnPrinter(p.id, p.name, order, orderCode, config, p.paperWidth, logoUrl, establishmentName));
 }
 
-// "Recebido" — a brand-new order just landed (realtime INSERT).
-export function handleOrderReceivedForPrinting(order: Order, orderCode: string, config: PrintingConfig | undefined, logoUrl: string | undefined, establishmentName: string = '') {
+// "Recebido" — a brand-new order just landed (realtime INSERT, or found after
+// an internet drop). Every tab open on the account gets here at the same time,
+// so the order is claimed first and only one of them prints it.
+export async function handleOrderReceivedForPrinting(order: Order, orderCode: string, config: PrintingConfig | undefined, logoUrl: string | undefined, establishmentName: string = '') {
   if (!config?.autoPrintOnReceived) return;
-  if (wasAutoPrinted(order.id, 'received')) return;
-  markAutoPrinted(order.id, 'received');
+  const claimed = await claimOnce(`zushy-print-received:${order.id}`,
+    () => wasAutoPrinted(order.id, 'received'), () => markAutoPrinted(order.id, 'received'));
+  if (!claimed) return;
   printOnAllConnectedPrinters(order, orderCode, config, logoUrl, establishmentName);
 }
 
