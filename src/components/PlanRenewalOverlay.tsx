@@ -222,7 +222,7 @@ export default function PlanRenewalOverlay({ onClose }: { onClose?: () => void }
 
           <div className="flex items-start gap-2 text-[10px] text-[#8A7E72]">
             <ShieldCheck className="w-3.5 h-3.5 text-[#F97316] shrink-0 mt-px" />
-            <span>Pagamento seguro processado pelo Asaas. O Zushy não guarda os dados do seu cartão.</span>
+            <span>Pagamento seguro processado pelo Asaas. O Zushy não guarda o número completo nem o código de segurança (CVV) do cartão.</span>
           </div>
         </form>
 

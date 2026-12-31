@@ -45,7 +45,7 @@ export const PRIVACY_POLICY: LegalDoc = {
             ['Visitantes do site', 'Páginas visitadas, tipo de aparelho e navegador, endereço IP, escolha de cookies e, após o aceite, dados de cookies', 'Coletados automaticamente; os cookies de análise só depois do seu aceite'],
           ],
         },
-        { type: 'p', text: 'Os dados de pagamento (cartão) são tratados pelo Asaas. O Zushy não guarda número de cartão, CPF, CNPJ nem o endereço informado na assinatura.' },
+        { type: 'p', text: 'Os dados de pagamento (cartão) são tratados pelo Asaas. O Zushy não guarda o número completo do cartão, o código de segurança (CVV), CPF, CNPJ nem o endereço informado na assinatura. Os avisos de cobrança que o Asaas envia, e que o Zushy guarda, podem trazer os 4 últimos dígitos e a bandeira do cartão.' },
       ],
     },
     {
@@ -200,7 +200,7 @@ export const TERMS_OF_USE: LegalDoc = {
           items: [
             { lead: 'Cobrança:', text: 'a mensalidade é cobrada todos os meses, de forma recorrente, até o cancelamento.' },
             { lead: 'Primeira cobrança:', text: 'ocorre ao fim do teste grátis. O Zushy avisa o cliente antes dessa cobrança.' },
-            { lead: 'Meios de pagamento:', text: 'Cartão, pelo Asaas, que processa os pagamentos. O Zushy não guarda os dados do seu cartão.' },
+            { lead: 'Meios de pagamento:', text: 'Cartão, pelo Asaas, que processa os pagamentos. O Zushy não guarda o número completo do cartão nem o código de segurança (CVV); pode guardar só os 4 últimos dígitos e a bandeira, que vêm nos avisos do Asaas.' },
             { lead: 'Reajuste:', text: 'o valor pode mudar, com aviso prévio por e-mail ou WhatsApp, e vale apenas para as cobranças seguintes.' },
             { lead: 'Falta de pagamento:', text: 'se a cobrança falhar, o Zushy pode suspender o acesso até a regularização.' },
             { lead: 'Nota fiscal:', text: 'por enquanto, o Zushy não emite nota fiscal. Após cada pagamento, o cliente recebe um comprovante por e-mail.' },
