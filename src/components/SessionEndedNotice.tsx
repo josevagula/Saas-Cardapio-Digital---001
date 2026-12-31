@@ -10,7 +10,7 @@ export default function SessionEndedNotice({ inPanel = false }: { inPanel?: bool
 
   const title = inPanel ? 'Sua sessão terminou antes de salvar tudo.' : 'Sua sessão terminou. Entre de novo para continuar.';
   const detail = inPanel
-    ? 'Confira pedidos, cardápio, pontos e Financeiro. Se faltarem pontos ou a receita de um pedido, volte o pedido uma etapa e marque "Entregue" de novo.'
+    ? 'Confira pedidos, cardápio, pontos e Financeiro. Se faltar a receita de um pedido entregue, volte o pedido uma etapa e marque "Entregue" de novo.'
     : sessionEnded.unsaved
     ? 'Suas últimas alterações podem não ter sido salvas, inclusive pontos e Financeiro. Depois de entrar, confira o que você fez por último.'
     : 'Se você estava enviando algo nessa hora, como um lançamento do Financeiro ou um resgate de pontos, confira se entrou antes de refazer.';
