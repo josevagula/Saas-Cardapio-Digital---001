@@ -44,6 +44,7 @@ import { supabase } from '../lib/supabase';
 import { loadWithRetry } from '../lib/publicMenuLoad';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
+import { createAccountGate, closeGate, openGate, isCurrentLoad, type AccountGate } from '../lib/accountGate';
 import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
 import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
@@ -443,7 +444,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // flat localStorage keys below, since there's no account to save under.
   const scopedKey = (base: string) => `sushi_${base}`;
   const [workspaceReady, setWorkspaceReady] = useState(false);
-  const loadedUserIdRef = useRef<string | null | undefined>(undefined);
   // Mirrors workspaceReady but as a ref, mutated synchronously, so every
   // "sync local state to Supabase" effect below can gate on it even during
   // the very commit where `userId` changes. workspaceReady itself is a
@@ -460,7 +460,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // (not just scheduled) before the account-loading effect below awaits
   // fetchWorkspace, and effects run in declaration order within a commit, so
   // every later effect in this same pass already sees the updated ref.
-  const syncGateUserIdRef = useRef<string | null | undefined>(undefined);
+  // (See accountGate.ts: it also throws away a load that finishes after the
+  // gate closed again.)
+  const syncGateRef = useRef<AccountGate>(createAccountGate());
+  // True while local state holds the Demonstração's sample data and no load
+  // of the account has started since. Entering the panel then must re-read
+  // the account (accountReload) even if the signed-in user never changed.
+  const demoDataInStateRef = useRef(false);
+  const [accountReload, setAccountReload] = useState(0);
   // The exact Order objects last confirmed saved in Supabase, by id. The
   // orders sync effect upserts only orders whose object differs from this
   // (i.e. changed locally since) instead of the whole history: each order's
@@ -540,16 +547,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (publicMenuSlug || authLoading) return;
-    if (loadedUserIdRef.current === userId) {
+    // Gate already open for this account: its data is loaded, nothing to do.
+    // (While a load is still running the gate is closed, so it starts over.)
+    if (syncGateRef.current.openFor === userId) {
       setWorkspaceReady(true);
-      syncGateUserIdRef.current = userId;
       return;
     }
-    loadedUserIdRef.current = userId;
     // Close the sync gate immediately (synchronous ref mutation) before
     // anything async happens, so no sync effect can fire against the
     // outgoing user's stale local state while this user's real data loads.
-    syncGateUserIdRef.current = undefined;
+    const epoch = closeGate(syncGateRef.current);
+    demoDataInStateRef.current = false;
     resetTableSyncs(null);
 
     if (userId) {
@@ -563,14 +571,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setCurrentView(prev => (prev === 'home' || prev === 'public_menu') ? 'dashboard' : prev);
       setWorkspaceReady(false);
 
-      // workspaceReady (and syncGateUserIdRef, see its declaration above)
+      // workspaceReady (and syncGateRef, see its declaration above)
       // gates every "sync local state to Supabase" effect below, and those
       // effects delete any row missing from local state — so on a failed
       // load we must retry rather than ever flip it to true with
       // partial/empty local state, which would get mirrored back to
       // Supabase as real deletions.
-      return retryUntilSuccess(() =>
-        Promise.all([fetchWorkspace(userId), fetchLoyaltyRedeemedByPhone(userId)]).then(([data, redeemed]) => {
+      return retryUntilSuccess(async () => {
+        if (!isCurrentLoad(syncGateRef.current, epoch)) return;
+        await Promise.all([fetchWorkspace(userId), fetchLoyaltyRedeemedByPhone(userId)]).then(([data, redeemed]) => {
+          // Another account or the Demonstração took over meanwhile.
+          if (!isCurrentLoad(syncGateRef.current, epoch)) return;
           setRedeemedByPhone(redeemed);
           setVisualConfig(data.visualConfig ?? BLANK_VISUAL_CONFIG);
           setCategories(data.categories);
@@ -586,14 +597,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setAnalytics(data.analytics ?? BLANK_ANALYTICS);
           applyBilling(data.billing);
           setWorkspaceReady(true);
-          syncGateUserIdRef.current = userId;
-        })
-      );
+          openGate(syncGateRef.current, userId, epoch);
+        });
+      });
     }
     setRedeemedByPhone({});
     setWorkspaceReady(true);
-    syncGateUserIdRef.current = userId;
-  }, [userId, authLoading, publicMenuSlug]);
+    openGate(syncGateRef.current, userId, epoch);
+  }, [userId, authLoading, publicMenuSlug, accountReload]);
 
   // The browser lands back here with ?checkout=... after the Asaas Checkout
   // (or ?billing=... from older links) — re-check the real subscription
@@ -718,7 +729,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // corrupting the visited restaurant's rows, and for products specifically,
     // double-counting sales_count alongside createOrder's own
     // incrementProductSales RPC call below.
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     let cleanup: (() => void) | undefined;
     if (userId) {
       cleanup = retryUntilSuccess(() => syncVisualConfig(userId, visualConfig));
@@ -739,7 +750,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [visualConfig, workspaceReady, userId, isDemoMode, loggedIn, publicMenuSlug]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       return retryUntilSuccess(() =>
         enqueueTableSync(categoriesSyncRef.current, userId, categories, c => c.id,
@@ -751,7 +762,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [categories, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       const synced = syncedProductsRef.current;
       const localIds = new Set(products.map(p => p.id));
@@ -776,7 +787,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [products, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       const synced = syncedOrdersRef.current;
       const changed = orders.filter(o => synced.get(o.id) !== o);
@@ -892,7 +903,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [isAdmin, isDemoMode, publicMenuSlug, visualConfig.printingConfig?.printers]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       return retryUntilSuccess(() =>
         enqueueTableSync(couponsSyncRef.current, userId, coupons, c => c.code,
@@ -903,7 +914,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [coupons, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       return retryUntilSuccess(() =>
         enqueueTableSync(customersSyncRef.current, userId, customers, c => c.id,
@@ -914,7 +925,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [customers, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
-    if (syncGateUserIdRef.current !== userId || isDemoMode || publicMenuSlug) return;
+    if (syncGateRef.current.openFor !== userId || isDemoMode || publicMenuSlug) return;
     if (userId) {
       return retryUntilSuccess(() => syncAnalytics(userId, analytics));
     }
@@ -1812,7 +1823,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Workspace data isn't reset here — it's loaded automatically by the
   // account-scoped effect above, keyed to this specific account's id, so it
   // shows that account's own saved data (or a blank slate if it has none).
+  // Coming from the Demonstração, that load is forced: the account may be the
+  // same as before, and what's in local state is the sample data.
   const enterAdminDashboard = () => {
+    if (demoDataInStateRef.current) {
+      setWorkspaceReady(false);
+      setAccountReload(n => n + 1);
+    }
     setIsDemoMode(false);
     setIsAdmin(true);
     setLoggedIn(true);
@@ -1855,8 +1872,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const enterDemoMode = () => {
     // Demo data must never be saved over (or delete from) a real account,
     // even if one is signed in and the dashboard is later re-entered without
-    // a reload: nobody owns the save state until the next real account load.
+    // a reload: the gate closes here, before any sample data reaches local
+    // state, and only a real account load reopens it (tarefa 008). Any load
+    // still running is discarded, so it can't land on top of the demo either.
+    closeGate(syncGateRef.current);
+    demoDataInStateRef.current = true;
     resetTableSyncs(null);
+    syncedProductsRef.current = new Map();
+    syncedOrdersRef.current = new Map();
+    setRedeemedByPhone({});
+    setWorkspaceReady(true);
     setIsDemoMode(true);
     setVisualConfig(INITIAL_VISUAL_CONFIG);
     setCategories(INITIAL_CATEGORIES);
