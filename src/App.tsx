@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import PlanRenewalOverlay from './components/PlanRenewalOverlay';
 import FirstChargeNotice from './components/FirstChargeNotice';
 import SessionEndedNotice from './components/SessionEndedNotice';
+import OrdersCatchupNotice from './components/OrdersCatchupNotice';
 import PrinterReconnectBanner from './components/PrinterReconnectBanner';
 import ErrorBoundary from './components/ErrorBoundary';
 // Not lazy: it shows exactly when the connection may be down.
@@ -199,6 +200,7 @@ export default function App() {
           {/* Main Panel views */}
           <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto overscroll-contain relative">
             <SessionEndedNotice inPanel />
+            <OrdersCatchupNotice />
             <FirstChargeNotice />
             <Suspense fallback={<LoadingScreen />}>
               {currentView === 'dashboard' && <DashboardOverview />}

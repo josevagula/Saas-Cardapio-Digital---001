@@ -39,6 +39,7 @@ import {
   syncVisualConfig,
   syncAnalytics,
   fetchOrderById,
+  fetchOrderNumber,
   fetchOrderIdsSince,
   fetchOrdersByIds
 } from '../lib/workspaceRepo';
@@ -231,6 +232,10 @@ interface AppContextType {
   // to the raw internal id. Resolves immediately with the same order if it
   // already has a number.
   ensureOrderNumber: (order: Order) => Promise<Order>;
+  // Orders brought after an internet drop: what couldn't be read and how many
+  // came at once and were left for the owner to print (see orderCatchup.ts).
+  ordersCatchup: { retrying: boolean; unread: number; notPrinted: number };
+  dismissNotPrinted: () => void;
   // Per-phone points/order count/last order date derived ONLY from orders in
   // Pedidos Concluídos (minus redemptions) — the numbers Clientes &
   // Fidelidade shows, instead of the stored customers columns.
@@ -245,6 +250,8 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const NO_ORDERS_CATCHUP = { retrying: false, unread: 0, notPrinted: 0 };
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   // Identifies which Supabase account (if any) is signed in, so this
@@ -735,7 +742,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   //
   // The realtime payload's row content is deliberately NOT trusted for the
   // order itself — only its id is used, to then fetch that order fresh via
-  // fetchOrdersByIds (a plain REST select). `items` embeds a full product per
+  // fetchOrderById (a plain REST select). `items` embeds a full product per
   // line (images included) and can be large; postgres_changes/logical
   // replication payloads have their own size ceiling, and when a big `items`
   // value didn't fully arrive, rowToOrder's `r.items || []` silently turned
@@ -762,26 +769,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // the realtime INSERT handler below, the "Confirmado" auto-print, and the
   // manual Imprimir button (OrdersManager), since any of those can fire
   // within that same window.
+  const [ordersCatchup, setOrdersCatchup] = useState(NO_ORDERS_CATCHUP);
   const orderCatchupRef = useRef<ReturnType<typeof createOrderCatchup> | null>(null);
   const ensureOrderNumber = async (order: Order): Promise<Order> => {
     if (order.orderNumber != null || !userId) return order;
     for (let attempt = 0; attempt < 11; attempt++) {
-      let fresh: Order | null = null;
+      let orderNumber: number | null | undefined = null;
       try {
-        fresh = await fetchOrderById(userId, order.id);
-        if (!fresh) return order;
+        orderNumber = await fetchOrderNumber(userId, order.id);
+        if (orderNumber === undefined) return order;
       } catch {
         // Internet dropped again: print with the provisional code rather than not at all.
       }
-      const orderNumber = fresh?.orderNumber;
       if (orderNumber != null) {
+        const found = orderNumber;
         if (syncGateRef.current.openFor === userId) {
           const saved = syncedOrdersRef.current.get(order.id);
-          const numbered = saved && saved.orderNumber == null ? { ...saved, orderNumber } : undefined;
+          const numbered = saved && saved.orderNumber == null ? { ...saved, orderNumber: found } : undefined;
           if (numbered) syncedOrdersRef.current.set(order.id, numbered);
-          setOrders(prev => withOrderNumber(prev, order.id, orderNumber, saved, numbered));
+          setOrders(prev => withOrderNumber(prev, order.id, found, saved, numbered));
         }
-        return { ...order, orderNumber };
+        return { ...order, orderNumber: found };
       }
       await new Promise(resolve => setTimeout(resolve, 500));
     }
@@ -800,6 +808,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isKnown: id => syncedOrdersRef.current.has(id),
       fetchIdsSince: since => fetchOrderIdsSince(userId, since),
       fetchByIds: ids => fetchOrdersByIds(userId, ids),
+      fetchOne: id => fetchOrderById(userId, id),
+      onStatus: status => setOrdersCatchup(prev => ({ ...prev, ...status })),
+      onHeld: () => {
+        const printing = visualConfigRef.current.printingConfig;
+        if (!printing?.autoPrintOnReceived || !printing.printers?.length) return;
+        setOrdersCatchup(prev => ({ ...prev, notPrinted: prev.notPrinted + 1 }));
+      },
       add: order => {
         syncedOrdersRef.current.set(order.id, order);
         setOrders(prev => (prev.some(o => o.id === order.id) ? prev : [order, ...prev]));
@@ -827,6 +842,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       current = false;
       catchup.stop();
       orderCatchupRef.current = null;
+      setOrdersCatchup(NO_ORDERS_CATCHUP);
       window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisible);
       supabase.removeChannel(channel);
@@ -1915,6 +1931,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       archiveOrders,
       unarchiveOrder,
       ensureOrderNumber,
+      ordersCatchup,
+      dismissNotPrinted: () => setOrdersCatchup(prev => ({ ...prev, notPrinted: 0 })),
       loyaltyByPhone,
       redeemReward,
       fetchCustomerLoyaltyHistory,

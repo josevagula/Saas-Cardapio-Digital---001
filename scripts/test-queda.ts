@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AUTO_PRINT_MAX_AGE_MS, LOOKBACK_MS, createOrderCatchup, shouldPrintLate, withOrderNumber } from '../src/lib/orderCatchup';
+import { AUTO_PRINT_MAX_AGE_MS, AUTO_PRINT_MAX_BATCH, LOOKBACK_MS, MAX_ORDER_ATTEMPTS, createOrderCatchup, shouldPrintLate, withOrderNumber } from '../src/lib/orderCatchup';
 import { claimOnce } from '../src/lib/printing/claimOnce';
 
 let passed = 0;
@@ -28,7 +28,10 @@ function setup(database: any[], loaded: any[] = []) {
   const s = {
     database, ready: true, offline: false, now: NOW,
     screen: [...loaded] as any[], printed: [] as string[], sinces: [] as string[], fetched: [] as string[][],
-    gate: null as null | Promise<void>
+    gate: null as null | Promise<void>,
+    // How the server treats a list that has a bad id, and which orders never load.
+    listMode: 'ok' as 'ok' | 'recusa' | 'corta', bad: new Set<string>(), ones: [] as string[],
+    held: [] as string[], status: { retrying: false, unread: 0 }
   };
   const known = new Set(loaded.map(o => o.id));
   const catchup = createOrderCatchup({
@@ -44,8 +47,20 @@ function setup(database: any[], loaded: any[] = []) {
       s.fetched.push(ids);
       if (s.offline) throw new Error('sem internet');
       await s.gate;
-      return s.database.filter(o => ids.includes(o.id));
+      const firstBad = ids.findIndex(id => s.bad.has(id));
+      if (firstBad >= 0 && s.listMode === 'recusa') throw new Error('400');
+      const answered = firstBad >= 0 && s.listMode === 'corta' ? ids.slice(0, firstBad) : ids;
+      return s.database.filter(o => answered.includes(o.id));
     },
+    fetchOne: async id => {
+      s.ones.push(id);
+      if (s.offline) throw new Error('sem internet');
+      await s.gate;
+      if (s.bad.has(id)) throw new Error('500');
+      return s.database.find(o => o.id === id) ?? null;
+    },
+    onHeld: o => { s.held.push(o.id); },
+    onStatus: st => { s.status = st; },
     add: o => { known.add(o.id); s.screen = [o, ...s.screen]; },
     print: o => { s.printed.push(o.id); },
     now: () => s.now
@@ -198,6 +213,93 @@ async function main() {
     let done = false;
     const old = () => claimOnce('q', () => done, () => { done = true; }, undefined);
     assert.deepEqual([await old(), await old()], [true, false], 'navegador sem bloqueio');
+  });
+
+  const quiet = async (fn: () => Promise<void>) => {
+    const original = console.error;
+    console.error = () => {};
+    try { await fn(); } finally { console.error = original; }
+  };
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  for (const count of [1, 12]) {
+    for (const mode of ['recusa', 'corta'] as const) {
+      await test(`${count} pedido(s) ruim(ns) entre bons, servidor que ${mode} a lista: os bons entram e imprimem já`, () => quiet(async () => {
+        const good = Array.from({ length: 7 }, (_, i) => order(`BOM-${i}`, 40 - i * 5));
+        const bad = Array.from({ length: count }, (_, i) => order(`RUIM-${i}`, 39 - i * 2));
+        const { s, catchup, ids } = setup([...good, ...bad]);
+        s.listMode = mode;
+        s.bad = new Set(bad.map(o => o.id));
+        catchup.check();
+        await settle();
+        const names = good.map(o => o.id);
+        assert.deepEqual([...ids()].sort(), names, 'todos os bons, na primeira passada');
+        assert.deepEqual([...s.printed].sort(), names);
+        assert.equal(s.status.retrying, true, 'ainda tentando: a tela não diz que está tudo certo');
+        await wait(6300);
+        assert.deepEqual(s.status, { retrying: false, unread: count });
+        const tries = s.ones.filter(id => id === 'RUIM-0').length;
+        assert.equal(tries, MAX_ORDER_ATTEMPTS);
+        await wait(9000);
+        assert.equal(s.ones.filter(id => id === 'RUIM-0').length, tries, 'não repete para sempre');
+        // Later drop: the bad ones don't get in the way, and one that heals comes in.
+        s.database.push(order('NOVO'));
+        s.bad.delete('RUIM-0');
+        catchup.check();
+        await settle();
+        assert.ok(ids().includes('NOVO') && ids().includes('RUIM-0'));
+        assert.deepEqual(s.status, { retrying: false, unread: count - 1 });
+        assert.equal(new Set(s.printed).size, s.printed.length, 'nada impresso duas vezes');
+      }));
+    }
+  }
+
+  await test('id fora do padrão nunca vai na lista, só sozinho', async () => {
+    const odd = ['a")b,', 'x'.repeat(2500), 'com espaço', ''];
+    const { s, catchup, ids } = setup([order('BOM'), ...odd.map(id => order(id)), order('x'.repeat(64))]);
+    catchup.check();
+    await settle();
+    assert.deepEqual(s.fetched.flat().sort(), ['BOM', 'x'.repeat(64)].sort());
+    assert.deepEqual([...s.ones].sort(), [...odd].sort());
+    assert.equal(ids().length, 6);
+  });
+
+  await test('cada lote entra assim que chega; queda no meio repete só o que faltou', () => quiet(async () => {
+    const { s, catchup, ids } = setup(Array.from({ length: 45 }, (_, i) => order(`P${String(i).padStart(2, '0')}`, 50 - i)));
+    const push = s.fetched.push.bind(s.fetched);
+    s.fetched.push = (...x) => { const n = push(...x); if (n === 2) s.offline = true; return n; };
+    catchup.check();
+    await settle();
+    assert.equal(ids().length, 20, 'o primeiro lote já está na tela');
+    assert.equal(s.status.unread, 0);
+    s.offline = false;
+    await wait(2100);
+    assert.equal(ids().length, 45);
+    assert.deepEqual(s.fetched.map(f => f.length), [20, 20, 20, 5]);
+    assert.equal(s.printed.length, 0, 'mais de 20: nada imprime sozinho, nem o que sobrou para depois');
+    assert.equal(s.held.length, 45);
+  }));
+
+  await test('falha de rede não conta contra o pedido e continua sendo repetida', () => quiet(async () => {
+    const { s, catchup, ids } = setup([order('A')]);
+    s.offline = true;
+    for (let i = 0; i < MAX_ORDER_ATTEMPTS + 2; i++) { catchup.check(); catchup.arrived('A'); await settle(); }
+    assert.deepEqual(s.status, { retrying: true, unread: 0 });
+    s.offline = false;
+    await wait(2100);
+    assert.deepEqual(ids(), ['A']);
+    assert.deepEqual(s.status, { retrying: false, unread: 0 });
+  }));
+
+  await test('até 20 imprime; acima disso avisa quantos', async () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => order(`P${i}`));
+    const limit = setup(many(AUTO_PRINT_MAX_BATCH));
+    limit.catchup.check();
+    await settle();
+    assert.deepEqual([limit.s.printed.length, limit.s.held.length], [20, 0]);
+    const over = setup(many(AUTO_PRINT_MAX_BATCH + 1));
+    over.catchup.check();
+    await settle();
+    assert.deepEqual([over.s.printed.length, over.s.held.length, over.ids().length], [0, 21, 21]);
   });
 
   await test('o painel confere ao reconectar, na volta da internet, na aba e no fim da carga', () => {

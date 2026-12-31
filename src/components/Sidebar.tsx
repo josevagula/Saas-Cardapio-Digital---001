@@ -33,7 +33,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) {
-  const { currentView, setCurrentView, visualConfig, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode, customPlanPrice } = useApp();
+  const { currentView, setCurrentView, visualConfig, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode, customPlanPrice, ordersCatchup } = useApp();
   // Cortesia account with a custom price (Komy Sushi): may pay voluntarily.
   const [payPlanOpen, setPayPlanOpen] = useState(false);
   const customPriceLabel = customPlanPrice
@@ -210,11 +210,18 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
       {/* Footer Profile */}
       <div className="p-4 border-t border-[#2A211A] bg-[#0C0A08] space-y-3">
         {!isDemoMode && (
-          <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold" title={syncPending ? 'Salvando suas últimas alterações no servidor — não feche esta aba ainda.' : 'Todas as alterações já estão salvas no servidor.'}>
+          <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold" title={syncPending ? 'Salvando suas últimas alterações no servidor — não feche esta aba ainda.' : ordersCatchup.unread > 0 ? 'Recarregue a página para ver todos os pedidos.' : ordersCatchup.retrying ? 'Buscando pedidos que chegaram enquanto a conexão falhou.' : 'Todas as alterações já estão salvas no servidor.'}>
             {syncPending ? (
               <>
                 <Loader2 className="w-3 h-3 text-[#FB923C] animate-spin shrink-0" />
                 <span className="text-[#FB923C]">Salvando alterações...</span>
+              </>
+            ) : ordersCatchup.unread > 0 ? (
+              <span className="text-[#FB923C]">Faltam pedidos na tela</span>
+            ) : ordersCatchup.retrying ? (
+              <>
+                <Loader2 className="w-3 h-3 text-[#FB923C] animate-spin shrink-0" />
+                <span className="text-[#FB923C]">Buscando pedidos...</span>
               </>
             ) : (
               <>

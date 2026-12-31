@@ -452,28 +452,45 @@ export async function syncOrders(userId: string, orders: Order[]) {
 // that hollowed-out `items: []` right back over the real data. A plain
 // REST fetch has no such size caveat.
 export async function fetchOrderById(userId: string, orderId: string): Promise<Order | null> {
-  const { data, error } = await supabase.from('orders').select('*').eq('user_id', userId).eq('id', orderId).maybeSingle();
+  const { data, error } = await withReadTimeout(signal =>
+    supabase.from('orders').select('*').eq('user_id', userId).eq('id', orderId).abortSignal(signal).maybeSingle());
   if (error) throw new Error(`Failed to fetch order from Supabase: ${error.message}`);
   return data ? rowToOrder(data) : null;
+}
+
+// Only the number, since it is asked for repeatedly while the checkout's RPC
+// assigns it. undefined = the order no longer exists.
+export async function fetchOrderNumber(userId: string, orderId: string): Promise<number | null | undefined> {
+  const { data, error } = await supabase.from('orders').select('order_number').eq('user_id', userId).eq('id', orderId).maybeSingle();
+  if (error) throw new Error(`Failed to fetch order number from Supabase: ${error.message}`);
+  return data ? data.order_number : undefined;
+}
+
+// A read that never answers must not hold the orders waiting behind it.
+async function withReadTimeout<T>(read: (signal: AbortSignal) => PromiseLike<T>, timeoutMs = 20000): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await read(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Used to find orders missed while offline (see orderCatchup.ts): first only
 // the ids of a short period, oldest first, then just the missing orders.
 export async function fetchOrderIdsSince(userId: string, since: string): Promise<string[]> {
-  const rows = await fetchAllPages<{ id: string }>((from, to) =>
+  const rows = await fetchAllPages<{ id: string }>((from, to) => withReadTimeout(signal =>
     supabase.from('orders').select('id').eq('user_id', userId).gte('created_at', since)
-      .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, to));
+      .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, to).abortSignal(signal)));
   return rows.map(r => r.id);
 }
 
 export async function fetchOrdersByIds(userId: string, ids: string[]): Promise<Order[]> {
-  const orders: Order[] = [];
-  for (let i = 0; i < ids.length; i += 20) {
-    const { data, error } = await supabase.from('orders').select('*').eq('user_id', userId).in('id', ids.slice(i, i + 20));
-    if (error) throw new Error(`Failed to fetch orders from Supabase: ${error.message}`);
-    orders.push(...(data ?? []).map(rowToOrder));
-  }
-  return orders;
+  const { data, error } = await withReadTimeout(signal =>
+    supabase.from('orders').select('*').eq('user_id', userId).in('id', ids).abortSignal(signal));
+  if (error) throw new Error(`Failed to fetch orders from Supabase: ${error.message}`);
+  return (data ?? []).map(rowToOrder);
 }
 
 // Permanently removes one order. The DB policy only allows this for the
