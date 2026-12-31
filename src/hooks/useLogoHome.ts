@@ -11,7 +11,7 @@ export function useLogoHome() {
 
   return async () => {
     if (isDemoMode) {
-      await logout();
+      if (!(await logout())) return;
       setLoggedIn(false);
       setCurrentView('home');
     } else {

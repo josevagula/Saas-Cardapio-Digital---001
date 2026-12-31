@@ -27,6 +27,22 @@ export function useSyncPending() {
   return useSyncExternalStore(subscribeSyncPending, () => getSyncPendingCount() > 0);
 }
 
+// Resolves true as soon as nothing is waiting to be saved, or false when
+// `timeoutMs` runs out first.
+export function waitForPendingSaves(timeoutMs: number): Promise<boolean> {
+  if (pendingCount === 0) return Promise.resolve(true);
+  return new Promise(resolve => {
+    const finish = (ok: boolean) => {
+      clearTimeout(timer);
+      listeners.delete(check);
+      resolve(ok);
+    };
+    const check = () => { if (pendingCount === 0) finish(true); };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    listeners.add(check);
+  });
+}
+
 // Retries an async operation with exponential backoff until it succeeds or is
 // cancelled, instead of giving up silently after one failed attempt — a
 // single failed save (or account data load) must never look to the user like

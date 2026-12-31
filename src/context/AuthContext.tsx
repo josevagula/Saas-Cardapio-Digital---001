@@ -1,13 +1,16 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { signOutThisDevice, supabase } from '../lib/supabase';
+import { waitForPendingSaves } from '../lib/retry';
 import { flushPendingTermsAcceptance, sendTermsCopy } from '../lib/terms';
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  logout: () => Promise<void>;
+  // Ends the session on this device only. Resolves false when the user chose to
+  // stay because something wasn't saved yet.
+  logout: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -15,15 +18,21 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  // Same as `session`, readable from callbacks that outlive a render.
+  const sessionRef = useRef<Session | null>(null);
+  const applySession = (next: Session | null) => {
+    sessionRef.current = next;
+    setSession(next);
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+      applySession(data.session);
       setLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
-      setSession(newSession);
+      applySession(newSession);
       // Grava o aceite dos Termos que ficou pendente no cadastro (e-mail por
       // confirmar ou insert que falhou). setTimeout evita chamar o Supabase
       // de dentro do callback de auth, o que pode travar o cliente.
@@ -44,7 +53,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    const current = sessionRef.current;
+    if (current && !(await waitForPendingSaves(4000))) {
+      const leave = window.confirm('Ainda há alterações que não foram salvas. Se você sair agora, elas serão perdidas. Sair mesmo assim?');
+      if (!leave) return false;
+    }
+    applySession(null);
+    await signOutThisDevice(current?.access_token);
+    return true;
   };
 
   return (

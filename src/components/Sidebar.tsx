@@ -250,7 +250,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
 
         <button
           onClick={async () => {
-            await logout();
+            if (!(await logout())) return;
             setLoggedIn(false);
             setCurrentView('home');
           }}

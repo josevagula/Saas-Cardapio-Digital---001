@@ -239,7 +239,7 @@ export default function PlanRenewalOverlay({ onClose }: { onClose?: () => void }
           <button
             type="button"
             onClick={async () => {
-              await logout();
+              if (!(await logout())) return;
               setLoggedIn(false);
               setCurrentView('home');
             }}
