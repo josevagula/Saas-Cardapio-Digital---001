@@ -196,6 +196,13 @@ export function subscribeQueue(cb: (jobs: PrintJob[]) => void): () => void {
   return () => queueListeners.delete(cb);
 }
 
+// Leaving the account: its finished receipts' history doesn't stay for the next
+// one. A receipt still printing is left to finish.
+export function forgetPrintHistory() {
+  jobs = jobs.filter(isActiveJob);
+  emitQueue();
+}
+
 export function getQueueSnapshot(): PrintJob[] {
   return jobs;
 }

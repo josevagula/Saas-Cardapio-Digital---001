@@ -50,10 +50,11 @@ import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
 import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../utils/salesStats';
 import { safeMap } from '../utils/safeMap';
+import { clearAccountStorage } from '../lib/accountStorage';
 import { calculatePointsEarned, hasUnlockedReward, pointsAfterRedemption, computeLoyaltyByPhone, buildLoyaltyHistory, type CustomerLoyaltyStats, type LoyaltyHistoryItem } from '../utils/loyalty';
 import { formatOrderCode, computeCartTotals, newCustomerId } from '../utils/formatters';
 import { handleOrderReceivedForPrinting, handleOrderConfirmedForPrinting } from '../lib/printing/printBridge';
-import { setWatchedPrinters } from '../lib/printing/printService';
+import { forgetPrintHistory, setWatchedPrinters } from '../lib/printing/printService';
 import { orderLocalDate } from '../components/financial/financeData';
 
 // Maps profiles.subscription_status (written by the asaas-webhook Edge
@@ -254,118 +255,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // it or whether they're signed in at all.
   const publicMenuSlug = new URLSearchParams(window.location.search).get('menu');
 
-  // Restore states from localStorage or use initial mock data
-  const [visualConfig, setVisualConfig] = useState<VisualConfig>(() => {
-    const saved = localStorage.getItem('sushi_visual_config');
-    if (saved) {
-      try {
-        const config = JSON.parse(saved);
-        if (!config.establishmentName || config.establishmentName.includes('Burger') || config.establishmentName.includes('Grill') || config.establishmentName === 'Sushi Gourmet') {
-          config.establishmentName = 'Sushi & Temaki';
-        }
-        if (config.primaryColor === '#EC4899' || config.primaryColor === '#D85A30' || config.primaryColor === '#042C53' || config.primaryColor === '#2563EB') {
-          config.primaryColor = '#F97316';
-        }
-        config.themeMode = 'dark';
-        if (!config.menuSlug || config.menuSlug === 'sushi-burger') {
-          config.menuSlug = 'delivery-sushi';
-        }
-        config.deliveryFee = typeof config.deliveryFee === 'number' && !isNaN(config.deliveryFee) ? config.deliveryFee : (parseFloat(config.deliveryFee as any) || 0);
-        localStorage.setItem('sushi_visual_config', JSON.stringify(config));
-        return config;
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    return INITIAL_VISUAL_CONFIG;
-  });
-
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const saved = localStorage.getItem('sushi_categories');
-    if (saved) {
-      try {
-        const parsed: Category[] = JSON.parse(saved);
-        if (parsed.some(c => c.name.toLowerCase().includes('burguer') || c.name.toLowerCase().includes('artesanal'))) {
-          localStorage.setItem('sushi_categories', JSON.stringify(INITIAL_CATEGORIES));
-          return INITIAL_CATEGORIES;
-        }
-        return parsed;
-      } catch (e) { console.error(e); }
-    }
-    return INITIAL_CATEGORIES;
-  });
-
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem('sushi_products');
-    if (saved) {
-      try {
-        const parsed: Product[] = JSON.parse(saved);
-        if (parsed.some(p => p.name.toLowerCase().includes('burguer') || p.name.toLowerCase().includes('cheddar') || p.name.toLowerCase().includes('smash'))) {
-          localStorage.setItem('sushi_products', JSON.stringify(INITIAL_PRODUCTS));
-          return INITIAL_PRODUCTS;
-        }
-        return parsed.map(p => ({
-          ...p,
-          price: typeof p.price === 'number' && !isNaN(p.price) ? p.price : (parseFloat(p.price as any) || 0),
-          promoPrice: p.promoPrice !== undefined && p.promoPrice !== null && !isNaN(parseFloat(p.promoPrice as any)) ? parseFloat(p.promoPrice as any) : undefined,
-          ingredients: Array.isArray(p.ingredients) ? p.ingredients : [],
-          tags: Array.isArray(p.tags) ? p.tags : []
-        }));
-      } catch (e) { console.error(e); }
-    }
-    return INITIAL_PRODUCTS;
-  });
+  // Sample data until an account (or a public menu) is loaded. Never restored
+  // from this browser: see clearAccountStorage.
+  const [visualConfig, setVisualConfig] = useState<VisualConfig>(INITIAL_VISUAL_CONFIG);
+  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   // Kept apart from `products` so every screen that lists or sells products
   // keeps seeing only active ones. Rows are trashed server-side by the
   // products sync's DELETE (see purgeTrashedProduct in workspaceRepo).
   const [trashedProducts, setTrashedProducts] = useState<Product[]>([]);
 
-  const [orders, setOrders] = useState<Order[]>(() => {
-    const saved = localStorage.getItem('sushi_orders');
-    if (saved) {
-      try {
-        const parsed: Order[] = JSON.parse(saved);
-        // Old demo seed only ever contained these 5 orders — refresh browsers
-        // still holding that stale snapshot to the fuller current seed.
-        const oldDemoIds = new Set(['LUV-4008', 'LUV-4009', 'LUV-4010', 'LUV-4011', 'LUV-4012']);
-        const isStaleDemoSeed = parsed.length > 0 && parsed.every(o => oldDemoIds.has(o.id));
-        if (isStaleDemoSeed || parsed.some(o => o.items?.some(i => i.product?.name?.toLowerCase().includes('burguer')))) {
-          localStorage.setItem('sushi_orders', JSON.stringify(INITIAL_ORDERS));
-          return INITIAL_ORDERS;
-        }
-        return parsed;
-      } catch (e) { console.error(e); }
-    }
-    return INITIAL_ORDERS;
-  });
-
-  const [coupons, setCoupons] = useState<Coupon[]>(() => {
-    const saved = localStorage.getItem('sushi_coupons');
-    return saved ? JSON.parse(saved) : INITIAL_COUPONS;
-  });
-
-  const [customers, setCustomers] = useState<CustomerInfo[]>(() => {
-    const saved = localStorage.getItem('sushi_customers');
-    if (saved) {
-      try {
-        const parsed: CustomerInfo[] = JSON.parse(saved);
-        // Filter out test data entries
-        const clean = parsed.filter(c => c.name && !/^[0-9a-zA-Z]{3,6}$/.test(c.name) && c.name.length > 2 && c.name !== "23413" && c.name !== "12312" && c.name !== "gdfg" && c.name !== "dfgd" && c.name !== "fafds");
-        // Old demo seed only ever contained these 6 customers — refresh
-        // browsers still holding that stale snapshot to the fuller current seed.
-        const oldDemoIds = new Set(['cust-1', 'cust-2', 'cust-3', 'cust-4', 'cust-5', 'cust-6']);
-        const isStaleDemoSeed = clean.length > 0 && clean.every(c => oldDemoIds.has(c.id));
-        if (isStaleDemoSeed) {
-          localStorage.setItem('sushi_customers', JSON.stringify(INITIAL_CUSTOMERS));
-          return INITIAL_CUSTOMERS;
-        }
-        if (clean.length > 0) return clean;
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    return INITIAL_CUSTOMERS;
-  });
+  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [coupons, setCoupons] = useState<Coupon[]>(INITIAL_COUPONS);
+  const [customers, setCustomers] = useState<CustomerInfo[]>(INITIAL_CUSTOMERS);
 
   // Points already spent on redemptions per customer phone (loyalty ledger
   // 'redeem' entries) — the only thing besides delivered orders that
@@ -373,10 +275,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [redeemedByPhone, setRedeemedByPhone] = useState<Record<string, number>>({});
   const loyaltyByPhone = useMemo(() => computeLoyaltyByPhone(orders, redeemedByPhone), [orders, redeemedByPhone]);
 
-  const [analytics, setAnalytics] = useState<SalesAnalytics>(() => {
-    const saved = localStorage.getItem('sushi_analytics');
-    return saved ? JSON.parse(saved) : INITIAL_ANALYTICS;
-  });
+  const [analytics, setAnalytics] = useState<SalesAnalytics>(INITIAL_ANALYTICS);
 
   // Flow control states
   const [currentView, setCurrentView] = useState<string>(() => {
@@ -396,9 +295,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return urlParams.has('menu');
   });
   const [currentPlan, setCurrentPlan] = useState<'basic' | 'pro' | 'premium'>('premium');
-  const [planStatus, setPlanStatus] = useState<'active' | 'cancelled'>(() => {
-    return localStorage.getItem('sushi_plan_status') === 'cancelled' ? 'cancelled' : 'active';
-  });
+  const [planStatus, setPlanStatus] = useState<'active' | 'cancelled'>('active');
   const [subscriptionStatusRaw, setSubscriptionStatusRaw] = useState<string>('active');
   const [subscriptionPeriodEnd, setSubscriptionPeriodEnd] = useState<string | null>(null);
   // profiles.billing_custom_price of a cortesia account that may pay it
@@ -428,22 +325,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
-  const safeSetLocalStorage = (key: string, value: any) => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (err) {
-      console.warn(`Failed to write ${key} to localStorage:`, err);
-    }
-  };
-
   // Workspace data (visual config, catalog, orders, etc.) lives in Supabase,
   // scoped to the signed-in account, once one is known — real, persistent
   // storage instead of a browser-local blob, and isolated per account so a
   // second account signing in on the same device never sees the first
-  // account's (or the built-in demo's) data. Anonymous browsing (the public
-  // menu preview / landing page, no Supabase session) keeps using the old
-  // flat localStorage keys below, since there's no account to save under.
-  const scopedKey = (base: string) => `sushi_${base}`;
+  // account's (or the built-in demo's) data. Nothing of it is written to this
+  // browser: without an account there is nothing to save.
   const [workspaceReady, setWorkspaceReady] = useState(false);
   // Mirrors workspaceReady but as a ref, mutated synchronously, so every
   // "sync local state to Supabase" effect below can gate on it even during
@@ -477,7 +364,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // exist in this browser (tarefa 009).
   const leaveAccount = () => {
     abandonPendingSaves();
-    if (userId || isDemoMode) return;
+    clearAccountStorage();
+    forgetPrintHistory();
+    if (isDemoMode) return;
+    setVisualConfig(INITIAL_VISUAL_CONFIG);
+    setCategories(INITIAL_CATEGORIES);
+    setProducts(INITIAL_PRODUCTS);
+    setTrashedProducts([]);
+    setOrders(INITIAL_ORDERS);
+    setCoupons(INITIAL_COUPONS);
+    setCustomers(INITIAL_CUSTOMERS);
+    setAnalytics(INITIAL_ANALYTICS);
+    setCart([]);
+    setAppliedCoupon(null);
+    applyBilling({ status: 'active', periodEnd: null, exempt: false, customPrice: null });
+    if (userId) return;
     setIsAdmin(true);
     setLoggedIn(false);
     setCurrentView('home');
@@ -732,8 +633,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [loggedIn]);
 
-  // Sync state to Supabase (or, for anonymous/no-account browsing, to the
-  // old flat localStorage keys) on modification — skipped until the
+  // Sync state to Supabase on modification — only with an account, and
+  // skipped until the
   // account-scoped workspace above has finished loading, so we never
   // overwrite a saved account's data with another account's stale state.
   useEffect(() => {
@@ -750,8 +651,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let cleanup: (() => void) | undefined;
     if (userId) {
       cleanup = retryUntilSuccess(() => syncVisualConfig(userId, visualConfig));
-    } else {
-      safeSetLocalStorage(scopedKey('visual_config'), visualConfig);
     }
     // Only brand the tab with the establishment's name once someone is
     // actually inside an account (dashboard) or viewing that account's
@@ -775,7 +674,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           { resendAllOnReorder: true })
       );
     }
-    safeSetLocalStorage(scopedKey('categories'), categories);
   }, [categories, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
@@ -800,7 +698,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return run;
       });
     }
-    safeSetLocalStorage(scopedKey('products'), products);
   }, [products, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
@@ -815,7 +712,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         })
       );
     }
-    safeSetLocalStorage(scopedKey('orders'), orders);
   }, [orders, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   // Live "a new order just landed" signal — added for the Impressão module's
@@ -927,7 +823,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           (changed, removedCodes) => syncCoupons(userId, changed, removedCodes))
       );
     }
-    safeSetLocalStorage(scopedKey('coupons'), coupons);
   }, [coupons, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
@@ -938,7 +833,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           changed => syncCustomers(userId, changed))
       );
     }
-    safeSetLocalStorage(scopedKey('customers'), customers);
   }, [customers, workspaceReady, userId, isDemoMode, publicMenuSlug]);
 
   useEffect(() => {
@@ -946,12 +840,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (userId) {
       return retryUntilSuccess(() => syncAnalytics(userId, analytics));
     }
-    safeSetLocalStorage(scopedKey('analytics'), analytics);
   }, [analytics, workspaceReady, userId, isDemoMode, publicMenuSlug]);
-
-  useEffect(() => {
-    safeSetLocalStorage('sushi_plan_status', planStatus);
-  }, [planStatus]);
 
   // Warns before closing/refreshing the tab while a save to Supabase is
   // still mid-retry (e.g. a network blip) — without this, closing early
@@ -968,11 +857,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
-  // One-time cleanup: earlier versions of this app stored login credentials
-  // (including the plaintext password) in localStorage as a mock auth system.
-  // Auth is now handled entirely by Supabase, so purge any leftover copy.
+  // Erases what earlier versions left in this browser: copies of the account's
+  // data and, in the oldest one, the login password in plain text.
   useEffect(() => {
-    localStorage.removeItem('sushi_account_credentials');
+    clearAccountStorage();
   }, []);
 
   // Shopping Cart Handlers
