@@ -2,7 +2,8 @@
 // Para trocar um vídeo: `videoUrl` aceita link do YouTube
 // (youtube.com/watch?v=..., youtu.be/...) ou um arquivo .mp4 direto.
 // `thumbnail` é opcional — vídeos do YouTube usam a capa do próprio vídeo.
-// Os vídeos abaixo são apenas EXEMPLOS para visualizar o layout.
+// Os vídeos prontos ficam em public/tutoriais (comprimidos, com capa .jpg).
+// As aulas que ainda usam SAMPLE são apenas EXEMPLOS até o vídeo ser gravado.
 
 export interface TutorialLesson {
   id: string;
@@ -24,6 +25,7 @@ export interface TutorialModule {
   lessons: TutorialLesson[];
 }
 
+const VIDEOS = '/tutoriais';
 const SAMPLE = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample';
 
 export const TUTORIAL_MODULES: TutorialModule[] = [
@@ -35,9 +37,9 @@ export const TUTORIAL_MODULES: TutorialModule[] = [
     coverTo: '#F97316',
     emoji: '🚀',
     lessons: [
-      { id: 'pp-1', title: 'Boas-vindas ao Zushy — O que você vai aprender', description: 'Conheça os quatro módulos da série e o que você vai aprender em cada um.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` },
-      { id: 'pp-2', title: 'Sua marca no cardápio — Visual + funcionamento', description: 'Logo, banner, cores, horário de atendimento, taxa de entrega, WhatsApp e Pix.', duration: '10:53', videoUrl: `${SAMPLE}/ElephantsDream.mp4`, thumbnail: `${SAMPLE}/images/ElephantsDream.jpg` },
-      { id: 'pp-3', title: 'Como o cliente faz o pedido — Do cardápio ao WhatsApp', description: 'Veja o pedido pelo lado do cliente: produto, carrinho, checkout e a mensagem no WhatsApp.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerBlazes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerBlazes.jpg` }
+      { id: 'pp-1', title: 'Boas-vindas ao Zushy — O que você vai aprender', description: 'Conheça os quatro módulos da série e o que você vai aprender em cada um.', duration: '0:50', videoUrl: `${VIDEOS}/1-1-boas-vindas.mp4`, thumbnail: `${VIDEOS}/1-1-boas-vindas.jpg` },
+      { id: 'pp-2', title: 'Sua marca no cardápio — Visual + funcionamento', description: 'Logo, banner, cores, horário de atendimento, taxa de entrega, WhatsApp e Pix.', duration: '1:37', videoUrl: `${VIDEOS}/1-2-sua-marca-no-cardapio.mp4`, thumbnail: `${VIDEOS}/1-2-sua-marca-no-cardapio.jpg` },
+      { id: 'pp-3', title: 'Como o cliente faz o pedido — Do cardápio ao WhatsApp', description: 'Veja o pedido pelo lado do cliente: produto, carrinho, checkout e a mensagem no WhatsApp.', duration: '0:58', videoUrl: `${VIDEOS}/1-3-como-o-cliente-faz-o-pedido.mp4`, thumbnail: `${VIDEOS}/1-3-como-o-cliente-faz-o-pedido.jpg` }
     ]
   },
   {
@@ -48,7 +50,7 @@ export const TUTORIAL_MODULES: TutorialModule[] = [
     coverTo: '#EA580C',
     emoji: '🍣',
     lessons: [
-      { id: 'ca-1', title: 'Categorias e produtos', description: 'Organize as categorias e cadastre produtos com descrição, preço e foto.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
+      { id: 'ca-1', title: 'Categorias e produtos', description: 'Organize as categorias e cadastre produtos com descrição, preço e foto.', duration: '1:19', videoUrl: `${VIDEOS}/2-1-categorias-e-produtos.mp4`, thumbnail: `${VIDEOS}/2-1-categorias-e-produtos.jpg` },
       { id: 'ca-2', title: 'Promoções e adicionais', description: 'Use preço promocional e produtos adicionais para aumentar o valor de cada pedido.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
       { id: 'ca-3', title: 'Combos e oferta no carrinho', description: 'Monte combos promocionais e sugira produtos no carrinho para aumentar o ticket médio.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerJoyrides.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerJoyrides.jpg` }
     ]

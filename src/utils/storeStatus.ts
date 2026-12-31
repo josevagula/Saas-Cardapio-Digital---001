@@ -50,3 +50,21 @@ export function checkIsStoreOpen(config?: VisualConfig): boolean {
     return true;
   }
 }
+
+/**
+ * For a store that is currently closed: true only if it will still open later
+ * today by itself (today is an operating day, opening time is ahead, and it was
+ * not manually forced closed).
+ */
+export function willOpenLaterToday(config?: VisualConfig, now: Date = new Date()): boolean {
+  if (!config?.openingTime || config.isStoreOpenManual === false) return false;
+
+  const days = config.operatingDaysList;
+  if (days && days.length > 0) {
+    const todayCode = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][now.getDay()];
+    if (!days.includes(todayCode)) return false;
+  }
+
+  const [openH, openM] = config.openingTime.split(':').map(Number);
+  return now.getHours() * 60 + now.getMinutes() < (openH || 0) * 60 + (openM || 0);
+}

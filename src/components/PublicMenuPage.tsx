@@ -44,7 +44,7 @@ import {
 import { SushiRollIcon, SUSHIOS_LOGO_DATA_URL } from './SushiIcons';
 import ComboBuilderModal from './ComboBuilderModal';
 import HalfAndHalfModal from './HalfAndHalfModal';
-import { checkIsStoreOpen } from '../utils/storeStatus';
+import { checkIsStoreOpen, willOpenLaterToday } from '../utils/storeStatus';
 
 export default function PublicMenuPage() {
   const { 
@@ -742,7 +742,7 @@ export default function PublicMenuPage() {
                     </span>
                   ) : (
                     <span className="font-extrabold uppercase text-red-500 tracking-tight">
-                      FECHADO {visualConfig.openingTime ? `(Abre às ${visualConfig.openingTime})` : 'NO MOMENTO'}
+                      FECHADO{willOpenLaterToday(visualConfig) ? ` (Abre às ${visualConfig.openingTime})` : ''}
                     </span>
                   )}
                 </div>
