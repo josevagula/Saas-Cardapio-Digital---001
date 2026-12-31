@@ -10,6 +10,7 @@ import { DEFAULT_PRINTING_CONFIG } from '../data/mockData';
 import MessageTemplatesModal from './MessageTemplatesModal';
 import OrderEditModal from './OrderEditModal';
 import OrderCardBoundary from './OrderCardBoundary';
+import { safeMap } from '../utils/safeMap';
 import { getMessageTemplates, fillMessageTemplate } from '../utils/messageTemplates';
 import { whatsappMessageUrl } from '../utils/whatsappLink';
 import {
@@ -70,7 +71,7 @@ export default function OrdersManager() {
   // Configurações > Impressão, which staff had no reason to check unless
   // they already suspected something was wrong — that's exactly how a
   // silently-failed auto-print used to go unnoticed for a whole order.
-  const [printErrors, setPrintErrors] = useState<Record<string, string>>({});
+  const [printErrors, setPrintErrors] = useState<Record<string, string>>(() => safeMap<string>());
 
   useEffect(() => {
     return subscribeQueue((jobs: PrintJob[]) => {
@@ -80,7 +81,7 @@ export default function OrdersManager() {
         const current = latestByOrder.get(job.orderId);
         if (!current || job.updatedAt > current.updatedAt) latestByOrder.set(job.orderId, job);
       });
-      const nextErrors: Record<string, string> = {};
+      const nextErrors = safeMap<string>();
       latestByOrder.forEach((job, orderId) => {
         if (job.status === 'erro') nextErrors[orderId] = job.errorMessage || 'Falha ao imprimir.';
       });

@@ -1,4 +1,5 @@
 import { LoyaltyConfig, Order } from '../types';
+import { own, safeMap } from './safeMap';
 
 export interface CustomerLoyaltyStats {
   points: number;
@@ -17,7 +18,7 @@ export function computeLoyaltyByPhone(
   orders: Order[],
   redeemedByPhone: Record<string, number>
 ): Record<string, CustomerLoyaltyStats> {
-  const stats: Record<string, CustomerLoyaltyStats> = {};
+  const stats = safeMap<CustomerLoyaltyStats>();
   for (const order of orders) {
     if (order.status !== 'delivered') continue;
     const entry = stats[order.customerPhone] ?? (stats[order.customerPhone] = { points: 0, orderCount: 0, lastOrderDate: '' });
@@ -27,7 +28,7 @@ export function computeLoyaltyByPhone(
     if (day > entry.lastOrderDate) entry.lastOrderDate = day;
   }
   for (const phone of Object.keys(stats)) {
-    stats[phone].points = Math.max(0, stats[phone].points - (redeemedByPhone[phone] ?? 0));
+    stats[phone].points = Math.max(0, stats[phone].points - (own(redeemedByPhone, phone) ?? 0));
   }
   return stats;
 }

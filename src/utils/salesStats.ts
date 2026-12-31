@@ -1,4 +1,5 @@
 import { Order } from '../types';
+import { own, safeMap } from './safeMap';
 
 // Single source of truth for "what really sold" — used by the dashboard and
 // by the Sushy AI sales analysis alike, so neither one can drift from real
@@ -98,11 +99,32 @@ export function computeRealSalesSummary(orders: Order[]): RealSalesSummary {
   };
 }
 
+// Revenue split by payment method, as shown on the Dashboard. Only methods with
+// real orders appear. Credit and debit are merged into a single "Cartão" slice:
+// the split by card type isn't useful here, only card vs. other methods.
+export function computePaymentDistribution(orders: Order[]): { name: string; value: number; amount: number }[] {
+  const totals = safeMap<number>();
+  orders.forEach(o => {
+    const method = o.paymentMethod === 'credit_card' || o.paymentMethod === 'debit_card' ? 'card' : o.paymentMethod;
+    totals[method] = (totals[method] || 0) + o.total;
+  });
+  const sum = Object.values(totals).reduce((a, b) => a + b, 0);
+  if (sum <= 0) return [];
+  // `amount` is the real money per method — it used to be rebuilt as
+  // (rounded %) × period total, which was off by reais/cents and didn't
+  // add up to the total.
+  return Object.entries(totals).map(([method, amount]) => ({
+    name: method === 'card' ? 'Cartão' : (own(PAYMENT_METHOD_LABELS, method) || method),
+    value: Math.round((amount / sum) * 100),
+    amount: Math.round(amount * 100) / 100
+  }));
+}
+
 // Real units sold per product id, counted straight from every order's line
 // items — deliberately ignores each product's own salesCount counter, which
 // can drift (see createOrder's publicMenuOwnerId branch).
 export function computeRealUnitsSoldByProductId(orders: Order[]): Record<string, number> {
-  const counts: Record<string, number> = {};
+  const counts = safeMap<number>();
   activeOrders(orders).forEach(o => {
     o.items.forEach(item => {
       counts[item.product.id] = (counts[item.product.id] || 0) + item.quantity;

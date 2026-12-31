@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import { fetchAllPages, syncChangedRows } from './syncHelpers';
 import { fetchPublicMenuRows } from './publicMenuLoad';
 import { normalizeOrderItems, normalizeKit } from './orderItems';
+import { safeMap } from '../utils/safeMap';
 import type {
   Category,
   Product,
@@ -738,7 +739,7 @@ export async function fetchLoyaltyRedeemedByPhone(ownerId: string): Promise<Reco
     .eq('user_id', ownerId)
     .eq('type', 'redeem');
   if (error) throw new Error(`Failed to load loyalty redemptions: ${error.message}`);
-  const byPhone: Record<string, number> = {};
+  const byPhone = safeMap<number>();
   for (const r of data || []) {
     byPhone[r.customer_phone] = (byPhone[r.customer_phone] ?? 0) + Math.abs(r.points_delta);
   }

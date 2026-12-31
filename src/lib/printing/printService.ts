@@ -22,6 +22,7 @@ import { buildOrderReceipt, buildTestReceipt, colsForPaperWidth } from './receip
 import { AccentMode, EscPosBuilder } from './escpos';
 import { buildLogoRaster, LogoRaster } from './logoRaster';
 import { printLog } from './printLog';
+import { safeMap } from '../../utils/safeMap';
 
 // Cached per logoUrl+paperWidth so re-printing (especially auto-print, once
 // per incoming order) doesn't re-download/re-convert the same logo every
@@ -121,12 +122,12 @@ export function getPrinterDeviceName(printerId: string): string | null {
 type AutoPrintedLog = Record<string, ('received' | 'confirmed')[]>;
 
 function wasAutoPrinted(orderId: string, trigger: 'received' | 'confirmed'): boolean {
-  const log = readJSON<AutoPrintedLog>(AUTO_PRINTED_KEY, {});
+  const log = safeMap(readJSON<AutoPrintedLog>(AUTO_PRINTED_KEY, {}));
   return (log[orderId] || []).includes(trigger);
 }
 
 function markAutoPrinted(orderId: string, trigger: 'received' | 'confirmed') {
-  const log = readJSON<AutoPrintedLog>(AUTO_PRINTED_KEY, {});
+  const log = safeMap(readJSON<AutoPrintedLog>(AUTO_PRINTED_KEY, {}));
   log[orderId] = [...(log[orderId] || []), trigger];
   // Cap growth — only the last 500 orders' dedup markers are kept.
   const entries = Object.entries(log);

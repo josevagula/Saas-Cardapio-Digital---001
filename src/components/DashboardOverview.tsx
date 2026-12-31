@@ -4,7 +4,7 @@ import { Product } from '../types';
 import { getUnitPrice } from '../utils/formatters';
 import OrderFiltersBar from './OrderFiltersBar';
 import { applyOrderFilters, customerOptionsFromOrders, defaultOrderFilters, hasActiveOrderFilters, OrderFilterState, productOptionsFromOrders, productSalesInOrders } from '../utils/orderFilters';
-import { computeRealSalesSummary, computeRealUnitsSoldByProductId, ordersInRange, revenueHistoryByDay, revenueHistoryByHour, PAYMENT_METHOD_LABELS } from '../utils/salesStats';
+import { computeRealSalesSummary, computeRealUnitsSoldByProductId, ordersInRange, revenueHistoryByDay, revenueHistoryByHour, computePaymentDistribution } from '../utils/salesStats';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar
@@ -201,25 +201,7 @@ export default function DashboardOverview() {
   // Only ever built from orders that were actually placed and paid — a
   // payment method with zero real orders in the period simply doesn't
   // appear, instead of a fixed 4-way mock split.
-  const paymentDistribution = (() => {
-    const totals: Record<string, number> = {};
-    periodOrders.forEach(o => {
-      // Credit and debit card are merged into a single "Cartão" slice —
-      // the split by card type isn't useful here, only card vs. other methods.
-      const method = o.paymentMethod === 'credit_card' || o.paymentMethod === 'debit_card' ? 'card' : o.paymentMethod;
-      totals[method] = (totals[method] || 0) + o.total;
-    });
-    const sum = Object.values(totals).reduce((a, b) => a + b, 0);
-    if (sum <= 0) return [];
-    // `amount` is the real money per method — it used to be rebuilt as
-    // (rounded %) × period total, which was off by reais/cents and didn't
-    // add up to the total.
-    return Object.entries(totals).map(([method, amount]) => ({
-      name: method === 'card' ? 'Cartão' : (PAYMENT_METHOD_LABELS[method] || method),
-      value: Math.round((amount / sum) * 100),
-      amount: Math.round(amount * 100) / 100
-    }));
-  })();
+  const paymentDistribution = computePaymentDistribution(periodOrders);
 
   // Real units sold per product, counted straight from every order's line
   // items — the product record's own salesCount can drift (e.g. a customer

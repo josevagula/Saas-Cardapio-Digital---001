@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizeKit, normalizeOrderItems, NAMELESS_ITEM } from '../src/lib/orderItems';
 import { applyOrderFilters, defaultOrderFilters, productOptionsFromOrders, productSalesInOrders } from '../src/utils/orderFilters';
-import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../src/utils/salesStats';
+import { computeLoyaltyByPhone } from '../src/utils/loyalty';
+import { aggregateCustomers, computeRecompraForRange, computeVipRanking } from '../src/utils/analyticsStats';
+import { own, safeMap } from '../src/utils/safeMap';
+import { computePaymentDistribution, computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../src/utils/salesStats';
 import { computeCartTotals } from '../src/utils/formatters';
 import { buildOrderReceipt } from '../src/lib/printing/receiptTemplates';
 import type { Order, PrintingConfig } from '../src/types';
@@ -107,6 +110,40 @@ test('filtros, Dashboard, edição e recibo funcionam com todos os pedidos ruins
     assert.ok(Number.isFinite(computeCartTotals(o.items, 0, null).total));
     buildOrderReceipt(o, o.id, { printObservacoes: true } as PrintingConfig, 'ascii', 32);
   }
+});
+test('telefone, nome, produto, pagamento e id "__proto__", "constructor", "toString" são só texto', () => {
+  const keys = ['__proto__', 'constructor', 'toString', 'hasOwnProperty'];
+  const orders = keys.flatMap(k => [1, 2].map(n => ({
+    ...asOrder(k, [{ product: { id: k, name: k, price: 10 }, quantity: 1 }]),
+    status: 'delivered', customerPhone: k, customerName: k, paymentMethod: k, deliveryMethod: k, pointsEarned: n, couponCode: k
+  }) as unknown as Order));
+  const clean = () => assert.equal(Object.keys(Object.prototype).length, 0, 'Object.prototype sujo');
+  const loyalty = computeLoyaltyByPhone(orders, {});
+  clean();
+  assert.deepEqual(Object.keys(loyalty).sort(), [...keys].sort());
+  for (const k of keys) assert.deepEqual([loyalty[k].points, loyalty[k].orderCount], [3, 2]);
+  const redeemed = safeMap<number>();
+  for (const k of keys) redeemed[k] = (redeemed[k] ?? 0) + 1;
+  const after = computeLoyaltyByPhone(orders, redeemed);
+  for (const k of keys) assert.equal(after[k].points, 2);
+  assert.equal(computeLoyaltyByPhone([], {}).toString, undefined);
+  const units = computeRealUnitsSoldByProductId(orders);
+  for (const k of keys) assert.equal(units[k], 2);
+  const split = computePaymentDistribution(orders);
+  assert.deepEqual(split.map(s => [s.name, s.value, s.amount]).sort(), keys.map(k => [k, 25, 20]).sort());
+  const range = { start: new Date(Date.now() - 864e5), end: new Date() };
+  assert.equal(aggregateCustomers(orders).length, keys.length);
+  assert.ok(Number.isFinite(computeRecompraForRange(orders, range).value));
+  assert.ok(computeVipRanking(orders, range, {}).every(r => Number.isFinite(r.score)));
+  for (const o of orders) buildOrderReceipt(o, o.id, {} as PrintingConfig, 'ascii', 32);
+  assert.equal(own({ pix: 'Pix' } as Record<string, string>, 'constructor'), undefined);
+  clean();
+});
+test('pagamentos normais: cartões somados num só, valores em reais', () => {
+  const o = (paymentMethod: string, total: number) => ({ ...asOrder('a', []), paymentMethod, total }) as Order;
+  assert.deepEqual(computePaymentDistribution([o('pix', 50), o('credit_card', 30), o('debit_card', 20)]),
+    [{ name: 'Pix', value: 50, amount: 50 }, { name: 'Cartão', value: 50, amount: 50 }]);
+  assert.deepEqual(computePaymentDistribution([]), []);
 });
 test('código: rowToOrder normaliza e cada cartão tem a sua proteção', () => {
   const read = (...p: string[]) => readFileSync(join(import.meta.dirname, '..', 'src', ...p), 'utf8');

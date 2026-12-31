@@ -1,5 +1,6 @@
 import { Order, OrderItem, PrintingConfig } from '../../types';
 import { formatCurrency, parseCashAmount, getUnitPrice } from '../../utils/formatters';
+import { own } from '../../utils/safeMap';
 import { EscPosBuilder, AccentMode } from './escpos';
 import { LogoRaster } from './logoRaster';
 
@@ -108,7 +109,7 @@ function printItemSpec(b: EscPosBuilder, item: OrderItem, config: PrintingConfig
 function printPaymentSpec(b: EscPosBuilder, order: Order) {
   if (order.paymentMethod !== 'cash') {
     const labels: Record<string, string> = { pix: 'PIX', credit_card: 'Cartão', debit_card: 'Cartão' };
-    b.bold(true).line(labels[order.paymentMethod] || order.paymentMethod).bold(false);
+    b.bold(true).line(own(labels, order.paymentMethod) || order.paymentMethod).bold(false);
     return;
   }
 
@@ -171,7 +172,7 @@ export function buildOrderReceipt(
   header.line('Cliente:');
   header.bold(true).line(order.customerName).bold(false);
   header.newline();
-  header.line(`Entrega: ${DELIVERY_METHOD_LABELS[order.deliveryMethod]}`);
+  header.line(`Entrega: ${own(DELIVERY_METHOD_LABELS, order.deliveryMethod) ?? order.deliveryMethod}`);
 
   if (config.printTelefone) {
     header.newline();

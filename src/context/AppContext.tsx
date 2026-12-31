@@ -49,6 +49,7 @@ import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } fro
 import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
 import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../utils/salesStats';
+import { safeMap } from '../utils/safeMap';
 import { calculatePointsEarned, hasUnlockedReward, pointsAfterRedemption, computeLoyaltyByPhone, buildLoyaltyHistory, type CustomerLoyaltyStats, type LoyaltyHistoryItem } from '../utils/loyalty';
 import { formatOrderCode, computeCartTotals, newCustomerId } from '../utils/formatters';
 import { handleOrderReceivedForPrinting, handleOrderConfirmedForPrinting } from '../lib/printing/printBridge';
@@ -1541,10 +1542,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!hasUnlockedReward(currentPoints, loyaltyConfig)) {
       return { success: false, message: 'Este cliente ainda não atingiu a meta de pontos.' };
     }
-    const markRedeemed = () => setRedeemedByPhone(prev => ({
-      ...prev,
-      [customerPhone]: (prev[customerPhone] ?? 0) + loyaltyConfig.pointsNeededForReward
-    }));
+    const markRedeemed = () => setRedeemedByPhone(prev => {
+      const next = safeMap(prev);
+      next[customerPhone] = (next[customerPhone] ?? 0) + loyaltyConfig.pointsNeededForReward;
+      return next;
+    });
 
     const rewardProduct = loyaltyConfig.rewardType === 'product'
       ? products.find(p => p.id === loyaltyConfig.rewardProductId)
