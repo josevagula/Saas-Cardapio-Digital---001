@@ -40,11 +40,12 @@ export const PRIVACY_POLICY: LegalDoc = {
           head: ['Quem', 'Dados', 'Como chegam ao Zushy'],
           rows: [
             ['Dono do restaurante (nosso cliente)', 'Nome, e-mail, telefone ou WhatsApp, nome do restaurante, senha de acesso e data e hora do aceite dos Termos', 'Informados por você no cadastro e no uso do painel'],
+            ['Dono do restaurante, ao assinar', 'Nome impresso no cartão, dados do cartão, CPF ou CNPJ, CEP e número do endereço', 'Informados por você no formulário de assinatura e enviados ao Asaas'],
             ['Clientes do restaurante', 'Nome, telefone, endereço de entrega e itens do pedido', 'Informados por eles ao fazer um pedido no cardápio digital'],
             ['Visitantes do site', 'Páginas visitadas, tipo de aparelho e navegador, endereço IP, escolha de cookies e, após o aceite, dados de cookies', 'Coletados automaticamente; os cookies de análise só depois do seu aceite'],
           ],
         },
-        { type: 'p', text: 'Os dados de pagamento (cartão) são tratados pelo Asaas. O Zushy não guarda número de cartão.' },
+        { type: 'p', text: 'Os dados de pagamento (cartão) são tratados pelo Asaas. O Zushy não guarda número de cartão, CPF, CNPJ nem o endereço informado na assinatura.' },
       ],
     },
     {
@@ -74,8 +75,9 @@ export const PRIVACY_POLICY: LegalDoc = {
           rows: [
             ['Supabase', 'Banco de dados, onde ficam armazenadas as informações do serviço'],
             ['GitHub', 'Hospedagem do site'],
-            ['Asaas', 'Processamento dos pagamentos'],
+            ['Asaas', 'Processamento dos pagamentos. Recebe nome, e-mail, telefone, CPF ou CNPJ, CEP, número do endereço, dados do cartão e endereço IP de quem assina'],
             ['Google (Tag Manager e Google Analytics)', 'Gerenciamento das tags do site e estatísticas de uso; o Analytics só grava cookies após o consentimento'],
+            ['Google Fonts', 'Letras usadas nas páginas do Zushy e no cardápio digital. Ao abrir uma página, o navegador envia ao Google o endereço IP e dados técnicos do aparelho'],
             ['CookieYes', 'Aviso de cookies e registro da sua escolha de consentimento'],
           ],
         },
