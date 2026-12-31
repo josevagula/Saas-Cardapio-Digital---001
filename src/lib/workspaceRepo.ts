@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { fetchAllPages, syncChangedRows } from './syncHelpers';
 import { fetchPublicMenuRows } from './publicMenuLoad';
+import { normalizeOrderItems, normalizeKit } from './orderItems';
 import type {
   Category,
   Product,
@@ -146,7 +147,7 @@ export const rowToOrder = (r: any): Order => ({
   customerPhone: r.customer_phone,
   customerEmail: r.customer_email ?? undefined,
   customerAddress: r.customer_address ?? undefined,
-  items: r.items || [],
+  items: normalizeOrderItems(r.items),
   status: r.status,
   paymentMethod: r.payment_method,
   deliveryMethod: r.delivery_method,
@@ -160,7 +161,7 @@ export const rowToOrder = (r: any): Order => ({
   needsChange: r.needs_change ?? undefined,
   changeAmount: r.change_amount ?? undefined,
   hashiCount: r.hashi_count ?? undefined,
-  kitAutoIncluded: r.kit_auto_included ?? undefined,
+  kitAutoIncluded: normalizeKit(r.kit_auto_included),
   isUpsellOrder: r.is_upsell_order ?? undefined,
   orderNumber: r.order_number ?? undefined,
   archivedAt: r.archived_at ?? undefined

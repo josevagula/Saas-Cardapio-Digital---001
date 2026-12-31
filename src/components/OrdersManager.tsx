@@ -9,6 +9,7 @@ import { printOrderOnPrinter, hasEverPrintedOrder, subscribeQueue, PrintJob } fr
 import { DEFAULT_PRINTING_CONFIG } from '../data/mockData';
 import MessageTemplatesModal from './MessageTemplatesModal';
 import OrderEditModal from './OrderEditModal';
+import OrderCardBoundary from './OrderCardBoundary';
 import { getMessageTemplates, fillMessageTemplate } from '../utils/messageTemplates';
 import { whatsappMessageUrl } from '../utils/whatsappLink';
 import {
@@ -795,7 +796,7 @@ export default function OrdersManager() {
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {dayOrders.map(renderOrderCard)}
+                  {dayOrders.map(o => <OrderCardBoundary key={o.id} order={o} render={renderOrderCard} />)}
                 </div>
               </section>
             ))}
@@ -813,7 +814,7 @@ export default function OrdersManager() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredOrders.map(renderOrderCard)}
+          {filteredOrders.map(o => <OrderCardBoundary key={o.id} order={o} render={renderOrderCard} />)}
         </div>
       )}
 
