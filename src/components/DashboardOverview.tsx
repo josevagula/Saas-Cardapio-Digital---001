@@ -88,7 +88,7 @@ export default function DashboardOverview() {
   // Real revenue/order figures derived directly from this account's actual
   // orders — never from the (separately-persisted, easily stale) analytics
   // snapshot — so the dashboard only ever counts what was really sold. Shared
-  // with the Sushy AI sales analysis (see AppContext's analyzeAISales) so
+  // with AppContext's analyzeAISales so
   // both always agree on what "real" means. Monthly figures are always
   // scoped to the 1st of the current calendar month, so they start over on
   // their own as soon as a new month begins — no separate reset needed.
@@ -696,7 +696,7 @@ export default function DashboardOverview() {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-xs sm:text-sm font-bold text-[#F5F0EA] font-mono">{unitsSoldFor(prod)} un.</p>
-                  <span className="text-[10px] bg-amber-950/40 text-amber-300 border border-amber-800/40 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block">Sugestão Combo IA</span>
+                  <span className="text-[10px] bg-amber-950/40 text-amber-300 border border-amber-800/40 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block">Sugestão: combo</span>
                 </div>
               </div>
             ))}

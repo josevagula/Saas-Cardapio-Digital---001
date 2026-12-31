@@ -82,12 +82,14 @@ const VIEW_TO_PATH: Record<string, string> = {
   analytics_advanced: '/dashboard/analytics',
   printing: '/dashboard/impressao',
   customizer: '/dashboard/personalizacao',
-  tutorials: '/dashboard/tutoriais',
-  ai_assistant: '/dashboard/ai-studio'
+  tutorials: '/dashboard/tutoriais'
 };
-const PATH_TO_VIEW: Record<string, string> = Object.fromEntries(
-  Object.entries(VIEW_TO_PATH).map(([view, path]) => [path, view])
-);
+const PATH_TO_VIEW: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(VIEW_TO_PATH).map(([view, path]) => [path, view])),
+  // The Sushi AI Studio screen left the menu (its server isn't online); old
+  // links to it open the Dashboard. AISmartAssistant.tsx is kept, unused.
+  '/dashboard/ai-studio': 'dashboard'
+};
 
 // Same idea for the logged-out public screens. 'landing' has no dedicated
 // path (root '/' is landing's implicit path).

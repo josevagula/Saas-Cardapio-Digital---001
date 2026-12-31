@@ -370,7 +370,7 @@ export default function DigitalMenuManager() {
         <div>
           <span className="text-[10px] font-mono font-bold text-[#FB923C] uppercase tracking-widest">Controle de produtos</span>
           <h2 className="text-2xl font-display font-extrabold text-[#F5F0EA] tracking-tight mt-0.5">Gerenciamento do Cardápio</h2>
-          <p className="text-xs text-[#A8A29A] mt-0.5">Cadastre novos pratos, categorias, controle preços e use IA para otimizar descrições.</p>
+          <p className="text-xs text-[#A8A29A] mt-0.5">Cadastre pratos e categorias e controle os preços.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
@@ -627,7 +627,7 @@ export default function DigitalMenuManager() {
                   <h3 className="text-lg font-display font-extrabold text-[#F5F0EA]">
                     {editingProduct ? `Editar: ${name}` : 'Cadastrar Novo Item'}
                   </h3>
-                  <p className="text-xs text-[#A8A29A]">Insira as informações do item e use IA para preenchimento de copy automática.</p>
+                  <p className="text-xs text-[#A8A29A]">Insira as informações do item.</p>
                 </div>
               </div>
               <button 
