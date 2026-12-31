@@ -3,7 +3,8 @@
 // (youtube.com/watch?v=..., youtu.be/...) ou um arquivo .mp4 direto.
 // `thumbnail` é opcional — vídeos do YouTube usam a capa do próprio vídeo.
 // Os vídeos prontos ficam em public/tutoriais (comprimidos, com capa .jpg).
-// As aulas que ainda usam SAMPLE são apenas EXEMPLOS até o vídeo ser gravado.
+// As aulas que ainda usam SAMPLE são apenas EXEMPLOS até o vídeo ser gravado:
+// ficam guardadas aqui, mas não aparecem na tela (ver TUTORIAL_MODULES no fim).
 
 export interface TutorialLesson {
   id: string;
@@ -28,7 +29,7 @@ export interface TutorialModule {
 const VIDEOS = '/tutoriais';
 const SAMPLE = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample';
 
-export const TUTORIAL_MODULES: TutorialModule[] = [
+export const ALL_TUTORIAL_MODULES: TutorialModule[] = [
   {
     id: 'primeiros-passos',
     title: 'Primeiros Passos',
@@ -37,7 +38,7 @@ export const TUTORIAL_MODULES: TutorialModule[] = [
     coverTo: '#F97316',
     emoji: '🚀',
     lessons: [
-      { id: 'pp-1', title: 'Boas-vindas ao Zushy — O que você vai aprender', description: 'Conheça os quatro módulos da série e o que você vai aprender em cada um.', duration: '0:50', videoUrl: `${VIDEOS}/1-1-boas-vindas.mp4`, thumbnail: `${VIDEOS}/1-1-boas-vindas.jpg` },
+      { id: 'pp-1', title: 'Boas-vindas ao Zushy — O que você vai aprender', description: 'Conheça o Zushy e o que você vai aprender na série.', duration: '0:50', videoUrl: `${VIDEOS}/1-1-boas-vindas.mp4`, thumbnail: `${VIDEOS}/1-1-boas-vindas.jpg` },
       { id: 'pp-2', title: 'Sua marca no cardápio — Visual + funcionamento', description: 'Logo, banner, cores, horário de atendimento, taxa de entrega, WhatsApp e Pix.', duration: '1:37', videoUrl: `${VIDEOS}/1-2-sua-marca-no-cardapio.mp4`, thumbnail: `${VIDEOS}/1-2-sua-marca-no-cardapio.jpg` },
       { id: 'pp-3', title: 'Como o cliente faz o pedido — Do cardápio ao WhatsApp', description: 'Veja o pedido pelo lado do cliente: produto, carrinho, checkout e a mensagem no WhatsApp.', duration: '0:58', videoUrl: `${VIDEOS}/1-3-como-o-cliente-faz-o-pedido.mp4`, thumbnail: `${VIDEOS}/1-3-como-o-cliente-faz-o-pedido.jpg` }
     ]
@@ -78,7 +79,16 @@ export const TUTORIAL_MODULES: TutorialModule[] = [
     lessons: [
       { id: 've-1', title: 'Fidelidade e cupons', description: 'Configure pontos, prêmios e cupons de desconto para fazer o cliente voltar.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerEscapes.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerEscapes.jpg` },
       { id: 've-2', title: 'Seus números', description: 'Entenda o Dashboard, o Analytics Avançado e o Financeiro para saber se está lucrando.', duration: '0:15', videoUrl: `${SAMPLE}/ForBiggerFun.mp4`, thumbnail: `${SAMPLE}/images/ForBiggerFun.jpg` },
-      { id: 've-3', title: 'IA e Mercados', description: 'Crie promoções com o Sushi AI Studio e venda no atacado para mercados.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` }
+      { id: 've-3', title: 'Mercados', description: 'Venda no atacado para mercados.', duration: '9:56', videoUrl: `${SAMPLE}/BigBuckBunny.mp4`, thumbnail: `${SAMPLE}/images/BigBuckBunny.jpg` }
     ]
   }
 ];
+
+// Só as aulas com vídeo de verdade; módulo sem nenhuma some. Trocar o SAMPLE
+// pelo vídeo gravado basta para a aula aparecer, já contada no progresso.
+export const withRealVideos = (modules: TutorialModule[]): TutorialModule[] =>
+  modules
+    .map(m => ({ ...m, lessons: m.lessons.filter(l => !l.videoUrl.startsWith(SAMPLE)) }))
+    .filter(m => m.lessons.length > 0);
+
+export const TUTORIAL_MODULES = withRealVideos(ALL_TUTORIAL_MODULES);

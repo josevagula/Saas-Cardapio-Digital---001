@@ -46,6 +46,8 @@ const lessonThumb = (lesson: TutorialLesson): string | undefined => {
   return yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : undefined;
 };
 
+const lessonCount = (n: number) => `${n} ${n === 1 ? 'aula' : 'aulas'}`;
+
 const allLessons = TUTORIAL_MODULES.flatMap(m => m.lessons.map(l => ({ lesson: l, module: m })));
 
 export default function TutorialVideos() {
@@ -112,7 +114,7 @@ export default function TutorialVideos() {
             Vídeos Tutoriais
           </h2>
           <p className="text-sm text-[#A8A29A] mt-2 max-w-xl">
-            Aprenda a usar cada recurso do Zushy e transforme seu delivery em uma máquina de vendas.
+            Aulas curtas para montar o seu cardápio e entender como o pedido chega até você.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -165,7 +167,7 @@ export default function TutorialVideos() {
                   <h4 className="font-display font-extrabold text-white text-sm leading-tight">{m.title}</h4>
                   <p className="text-[10px] text-white/70 mt-0.5">{m.subtitle}</p>
                   <div className="flex items-center justify-between text-[10px] text-white/80 mt-2 font-mono">
-                    <span>{m.lessons.length} aulas</span>
+                    <span>{lessonCount(m.lessons.length)}</span>
                     <span>{done}/{m.lessons.length}</span>
                   </div>
                   <div className="h-1 bg-white/20 rounded-full overflow-hidden mt-1">
@@ -189,7 +191,7 @@ export default function TutorialVideos() {
           <section key={m.id}>
             <div className="flex items-baseline gap-2 mb-3">
               <h3 className="text-base font-display font-extrabold text-[#F5F0EA]">{m.title}</h3>
-              <span className="text-[10px] font-mono text-[#A8A29A] uppercase tracking-wider">Módulo {index + 1} · {m.lessons.length} aulas</span>
+              <span className="text-[10px] font-mono text-[#A8A29A] uppercase tracking-wider">Módulo {index + 1} · {lessonCount(m.lessons.length)}</span>
             </div>
             <ModuleRow>
               {m.lessons.map((lesson, i) => {
