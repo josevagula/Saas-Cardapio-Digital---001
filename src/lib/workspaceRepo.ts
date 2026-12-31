@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { fetchAllPages, syncChangedRows } from './syncHelpers';
+import { fetchAllPages, saveCustomersAdopting, syncChangedRows, type CustomerIdentity } from './syncHelpers';
 import { fetchPublicMenuRows } from './publicMenuLoad';
 import { normalizeOrderItems, normalizeKit } from './orderItems';
 import { safeMap } from '../utils/safeMap';
@@ -194,9 +194,9 @@ const customerToRow = (c: CustomerInfo, userId: string) => ({
   phone: c.phone,
   email: c.email || null,
   address: c.address || null,
-  loyalty_points: c.loyaltyPoints,
-  order_count: c.orderCount,
-  last_order_date: c.lastOrderDate || null,
+  // loyalty_points, order_count and last_order_date are left out on purpose:
+  // only the atomic RPCs (credit/reverse/redeem) change them. Sending the
+  // screen's copy raced them: 5 points earned became 10 in the database.
   vip_tier: c.vipTier ?? null,
   favorite_combo: c.favoriteCombo ?? null,
   is_sushi_lovers_sub: c.isSushiLoversSub ?? null
@@ -470,8 +470,12 @@ export const syncCoupons = (userId: string, changed: Coupon[], removedCodes: str
 
 // Upsert only: the product has no "delete customer" action, so a customer
 // row is never deleted from here.
-export const syncCustomers = (userId: string, changed: CustomerInfo[]) =>
-  syncChangedRows(supabase, 'customers', userId, changed.map(c => customerToRow(c, userId)), 'id', 'id', []);
+export const syncCustomers = (
+  userId: string,
+  changed: CustomerInfo[],
+  isKnown: (c: CustomerInfo) => boolean,
+  onAdopt: (localId: string, existing: CustomerIdentity) => void
+) => saveCustomersAdopting(supabase, userId, changed, isKnown, c => customerToRow(c, userId), onAdopt);
 
 // Resolves a public menu link (?menu=<slug>) to its owning account's
 // branding, catalog and active coupons, without requiring the viewer to be

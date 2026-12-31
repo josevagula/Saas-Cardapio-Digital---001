@@ -388,7 +388,9 @@ async function main() {
       assert.ok(!/\.not\([^)]*['"]in['"]/.test(src), `.not in em ${f}`);
     }
     const repo = readFileSync(join(import.meta.dirname, '..', 'src', 'lib', 'workspaceRepo.ts'), 'utf8');
-    assert.match(repo, /syncChangedRows\(supabase, 'customers', userId, [^;]*'id', 'id', \[\]\)/, 'syncCustomers sem exclusão');
+    assert.match(repo, /syncCustomers = \([^;]*saveCustomersAdopting\(supabase, userId,/, 'syncCustomers sem exclusão');
+    const helpers = readFileSync(join(import.meta.dirname, '..', 'src', 'lib', 'syncHelpers.ts'), 'utf8');
+    assert.match(helpers, /syncChangedRows\(client, 'customers', userId, [^;]*'id', 'id', \[\]\)/, 'clientes sem exclusão');
     assert.match(repo, /from\('customers'\)\.select\('\*'\)\.eq\('user_id', userId\)\s*\.order\('created_at'[^)]*\)\.order\('id'[^)]*\)\s*\.range\(from, to\)/, 'paginação de clientes filtrada e ordenada');
   });
 

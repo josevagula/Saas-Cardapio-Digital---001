@@ -45,7 +45,7 @@ import { loadWithRetry } from '../lib/publicMenuLoad';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { abandonPendingSaves, retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
 import { createAccountGate, closeGate, openGate, isCurrentLoad, type AccountGate } from '../lib/accountGate';
-import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
+import { adoptCustomer, createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
 import { buildFallbackPromoReport } from '../lib/promoFallback';
 import { API_BASE } from '../lib/apiBase';
 import { computeRealSalesSummary, computeRealUnitsSoldByProductId } from '../utils/salesStats';
@@ -830,7 +830,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (userId) {
       return retryUntilSuccess(() =>
         enqueueTableSync(customersSyncRef.current, userId, customers, c => c.id,
-          changed => syncCustomers(userId, changed))
+          changed => syncCustomers(userId, changed, c => customersSyncRef.current.synced.has(c.id),
+            (localId, existing) => {
+              // Another account or the Demonstração took over meanwhile.
+              if (customersSyncRef.current.ownerId !== userId) return;
+              setCustomers(prev => prev.map(c => (c.id === localId ? adoptCustomer(c, existing) : c)));
+            }))
       );
     }
   }, [customers, workspaceReady, userId, isDemoMode, publicMenuSlug]);

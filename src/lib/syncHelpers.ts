@@ -115,6 +115,52 @@ export async function syncChangedRows(
   }
 }
 
+// The customer's checkout already creates its row in `customers`, so a customer
+// that is new on this screen usually exists in the database under another id.
+// Sending the local id hit unique (user_id, phone) and the whole save, other
+// customers' edits included, failed until a reload (tarefa 009).
+//
+// Before saving, each customer this session never saved is looked up by
+// user_id + phone. A match is adopted: the row that already exists is updated
+// and `onAdopt` puts its id on screen. Nothing is deleted or inserted twice; if
+// the row appears between the lookup and the save, the retry finds it.
+export interface CustomerIdentity { id: string; phone: string; email?: string; address?: string }
+
+export async function saveCustomersAdopting<T extends CustomerIdentity>(
+  client: SupabaseLike,
+  userId: string,
+  changed: T[],
+  isKnown: (item: T) => boolean,
+  toRow: (item: T) => Record<string, unknown>,
+  onAdopt: (localId: string, existing: CustomerIdentity) => void
+) {
+  if (!userId) throw new Error('Sem conta para salvar customers.');
+  const toSave: T[] = [];
+  const adopted: [string, CustomerIdentity][] = [];
+  for (const item of changed) {
+    if (isKnown(item)) { toSave.push(item); continue; }
+    const { data, error } = await client.from('customers').select('id, phone, email, address')
+      .eq('user_id', userId).eq('phone', item.phone).limit(1);
+    if (error) throw new Error(`Failed to look up customers in Supabase: ${error.message}`);
+    const existing = data?.[0] as CustomerIdentity | undefined;
+    if (existing && existing.id !== item.id) {
+      toSave.push(adoptCustomer(item, existing));
+      adopted.push([item.id, existing]);
+    } else {
+      toSave.push(item);
+    }
+  }
+  await syncChangedRows(client, 'customers', userId, toSave.map(toRow), 'id', 'id', []);
+  adopted.forEach(([localId, existing]) => onAdopt(localId, existing));
+}
+
+// The name on screen wins (it comes from the order being handled, like the
+// checkout does); the e-mail and address already in the database are only
+// completed, never replaced by the made-up e-mail or a blank.
+export function adoptCustomer<T extends CustomerIdentity>(local: T, existing: CustomerIdentity): T {
+  return { ...local, id: existing.id, email: existing.email || local.email, address: local.address || existing.address || '' };
+}
+
 // One save of one table, meant to run inside state.queue. The diff is taken
 // here, when the save actually runs. The state is updated only after every
 // batch succeeded, only with the objects that were sent, and only if no reset
