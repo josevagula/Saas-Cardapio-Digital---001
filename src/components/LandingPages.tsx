@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import WhatsAppFloatingButton, { SUPPORT_WHATSAPP_URL } from './WhatsAppFloatingButton';
 import ZushyLogo, { publicImg } from './public/ZushyLogo';
 import Seigaiha from './public/Seigaiha';
-import { Check, Plus, Menu, X, ChevronRight, LayoutDashboard, Wallet, ShoppingBag, TrendingUp, Bell } from 'lucide-react';
+import { Check, Plus, Menu, X, ChevronRight, LayoutDashboard, Wallet, ShoppingBag, Bell } from 'lucide-react';
 
 // Landing no novo design (handoff de 2026-11): hero laranja com seigaiha,
 // fundo claro, CTA e rodapé escuros. Textos e ações são os do site.
@@ -132,9 +132,9 @@ export default function LandingPages() {
       'Produtos Ilimitados',
       'Painel Operacional Avançado (Kanban)',
       'Cupons de Desconto Dinâmicos',
-      'Estúdio IA (Redação de Pratos)',
+      'Clube de Fidelidade por Pontos',
       'Relatórios de Faturamento',
-      'Suporte WhatsApp 24h',
+      'Suporte pelo WhatsApp',
     ],
     cta: 'Experimente 7 dias Grátis',
   };
@@ -150,7 +150,7 @@ export default function LandingPages() {
     },
     {
       question: 'Sou do ramo da comida, não de tecnologia. Vou me perder?',
-      answer: 'Não. Você cadastra os seus pratos, coloca a sua marca no cardápio e acompanha os pedidos num painel simples. O Estúdio IA escreve as descrições dos pratos e combos por você, e o suporte atende pelo WhatsApp se surgir qualquer dúvida.'
+      answer: 'Não. Você cadastra os seus pratos, coloca a sua marca no cardápio e acompanha os pedidos num painel simples. Se surgir qualquer dúvida, o suporte atende pelo WhatsApp.'
     },
     {
       question: 'E se eu quiser parar de usar?',
@@ -158,18 +158,18 @@ export default function LandingPages() {
     },
     {
       question: 'Tem vídeo tutorial para aprender a usar?',
-      answer: 'Tem. Dentro do painel há uma aba de vídeos tutoriais que mostra, passo a passo, como usar cada parte do Zushy. Ela fica disponível assim que você ativa a sua conta. E se ficar com qualquer dúvida, é só chamar a gente no WhatsApp.'
+      answer: 'Tem. Dentro do painel há uma aba de vídeos tutoriais curtos que mostram como deixar o cardápio com a sua marca, cadastrar categorias e produtos e como o cliente faz o pedido. Ela fica disponível assim que você ativa a sua conta. E se ficar com qualquer dúvida, é só chamar a gente no WhatsApp.'
     }
   ];
 
   const highlights = [
     {
-      title: 'Copywriter IA Integrado',
-      text: 'Crie descrições altamente persuasivas para seus pratos e combos de sushi. A inteligência artificial estuda seus ingredientes e gera textos atraentes instantaneamente.',
+      title: 'Clube de Fidelidade',
+      text: 'O cliente junta pontos a cada pedido concluído e troca pelo prêmio que você escolher.',
       icon: (
         <>
-          <path d="M20 8l3.5 9.5L33 21l-9.5 3.5L20 34l-3.5-9.5L7 21l9.5-3.5z" />
-          <path d="M36 28l1.8 4.2L42 34l-4.2 1.8L36 40l-1.8-4.2L30 34l4.2-1.8z" />
+          <path d="M6 16h36v8H6zM10 24v17h28V24M24 16v25" />
+          <path d="M24 16c-9 0-12-3-10.5-6.5S22 7 24 16c2-9 9-10 10.5-6.5S33 16 24 16z" />
         </>
       ),
     },
@@ -361,18 +361,14 @@ export default function LandingPages() {
                     <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
                     <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
                     <span className="w-2.5 h-2.5 rounded-full" style={{ background: ACCENT }} />
-                    <span className="text-[10px] font-mono text-zu-ink-3 ml-2 truncate">zushy.com/dashboard</span>
+                    <span className="text-[10px] font-mono text-zu-ink-3 ml-2 truncate">zushy.com.br</span>
                   </div>
                 </div>
                 <div className="bg-white text-zu-ink p-4 sm:p-5 rounded-xl space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-extrabold tracking-[-0.01em]">Visão geral</span>
-                    <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#14733A] bg-[#E8F6EE] px-2 py-1 rounded-full">
-                      <span className="relative flex w-1.5 h-1.5">
-                        <span className="absolute inset-0 rounded-full bg-[#1FAA59] animate-ping opacity-75" />
-                        <span className="relative w-1.5 h-1.5 rounded-full bg-[#1FAA59]" />
-                      </span>
-                      HOJE · AO VIVO
+                    <span className="text-[10px] font-mono font-bold text-zu-ink-2 bg-zu-cream border border-zu-line-light px-2 py-1 rounded-full">
+                      EXEMPLO
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -384,9 +380,7 @@ export default function LandingPages() {
                         <span className="text-[9px] sm:text-[10px] font-mono uppercase text-zu-ink-3 font-bold truncate">Faturamento</span>
                       </div>
                       <p className="text-lg sm:text-xl font-extrabold mt-2 tracking-[-0.02em]">R$ 2.480,00</p>
-                      <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-[#14733A]">
-                        <TrendingUp className="w-3 h-3" /> 18% vs ontem
-                      </span>
+                      <span className="inline-block mt-1 text-[10px] font-bold text-zu-ink-3">hoje</span>
                     </div>
                     <div className="bg-zu-cream p-3 sm:p-3.5 rounded-xl border border-zu-line-light">
                       <div className="flex items-center gap-2">
