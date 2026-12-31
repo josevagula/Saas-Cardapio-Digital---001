@@ -41,6 +41,7 @@ import {
   fetchOrderById
 } from '../lib/workspaceRepo';
 import { supabase } from '../lib/supabase';
+import { loadWithRetry } from '../lib/publicMenuLoad';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
 import { createSyncState, resetSyncState, enqueueTableSync, type SyncState } from '../lib/syncHelpers';
@@ -143,6 +144,10 @@ interface AppContextType {
   // restaurant matches that slug — lets App.tsx show a "link inválido" error
   // screen instead of an empty/blank cardápio.
   publicMenuNotFound: boolean;
+  // True when the public menu couldn't be loaded (connection/server failure)
+  // after a few tries — retryPublicMenu starts over.
+  publicMenuError: boolean;
+  retryPublicMenu: () => void;
   currentPlan: 'basic' | 'pro' | 'premium';
   setCurrentPlan: (plan: 'basic' | 'pro' | 'premium') => void;
   // Billing status of the current account's real Asaas subscription, mapped
@@ -496,32 +501,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [publicMenuOwnerId, setPublicMenuOwnerId] = useState<string | null>(null);
   // See publicMenuNotFound in the context type above.
   const [publicMenuNotFound, setPublicMenuNotFound] = useState(false);
+  const [publicMenuError, setPublicMenuError] = useState(false);
+  const [publicMenuAttempt, setPublicMenuAttempt] = useState(0);
+  const retryPublicMenu = () => setPublicMenuAttempt(n => n + 1);
+
+  // A public menu link resolves by slug, independent of any signed-in
+  // session — takes priority over the account-based load below so a
+  // customer browsing someone else's restaurant never sees their own
+  // account's data (or vice versa). Its own effect, so the login check
+  // finishing doesn't download the whole menu a second time.
+  useEffect(() => {
+    if (!publicMenuSlug) return;
+    setIsDemoMode(false);
+    setWorkspaceReady(false);
+    setPublicMenuNotFound(false);
+    setPublicMenuError(false);
+    const controller = new AbortController();
+    loadWithRetry(signal => fetchPublicMenuBySlug(publicMenuSlug, signal), { signal: controller.signal }).then(data => {
+      if (controller.signal.aborted) return;
+      if (data) {
+        setPublicMenuOwnerId(data.ownerId);
+        setVisualConfig(data.visualConfig);
+        setCategories(data.categories);
+        setProducts(data.products);
+        setCoupons(data.coupons);
+      } else {
+        setPublicMenuNotFound(true);
+      }
+      setWorkspaceReady(true);
+    }).catch(err => {
+      if (controller.signal.aborted) return;
+      console.error('Cardápio público não carregou:', err);
+      setPublicMenuError(true);
+      setWorkspaceReady(true);
+    });
+    return () => controller.abort();
+  }, [publicMenuSlug, publicMenuAttempt]);
 
   useEffect(() => {
-    // A public menu link resolves by slug, independent of any signed-in
-    // session — takes priority over the account-based load below so a
-    // customer browsing someone else's restaurant never sees their own
-    // account's data (or vice versa).
-    if (publicMenuSlug) {
-      setIsDemoMode(false);
-      setWorkspaceReady(false);
-      setPublicMenuNotFound(false);
-      fetchPublicMenuBySlug(publicMenuSlug).then(data => {
-        if (data) {
-          setPublicMenuOwnerId(data.ownerId);
-          setVisualConfig(data.visualConfig);
-          setCategories(data.categories);
-          setProducts(data.products);
-          setCoupons(data.coupons);
-        } else {
-          setPublicMenuNotFound(true);
-        }
-        setWorkspaceReady(true);
-      });
-      return;
-    }
-
-    if (authLoading) return;
+    if (publicMenuSlug || authLoading) return;
     if (loadedUserIdRef.current === userId) {
       setWorkspaceReady(true);
       syncGateUserIdRef.current = userId;
@@ -1880,6 +1898,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       authLoading,
       workspaceReady,
       publicMenuNotFound,
+      publicMenuError,
+      retryPublicMenu,
       currentPlan,
       setCurrentPlan,
       planStatus,

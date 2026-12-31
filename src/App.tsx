@@ -4,6 +4,8 @@ import Sidebar from './components/Sidebar';
 import PlanRenewalOverlay from './components/PlanRenewalOverlay';
 import PrinterReconnectBanner from './components/PrinterReconnectBanner';
 import ErrorBoundary from './components/ErrorBoundary';
+// Not lazy: it shows exactly when the connection may be down.
+import MenuLoadErrorPage from './components/MenuLoadErrorPage';
 import { Menu, Loader2 } from 'lucide-react';
 import { SushiLogoEmblem } from './components/SushiIcons';
 import { useLogoHome } from './hooks/useLogoHome';
@@ -41,7 +43,7 @@ function LoadingScreen() {
 }
 
 export default function App() {
-  const { loggedIn, isAdmin, currentView, visualConfig, publicView, planStatus, isDemoMode, workspaceReady, authLoading, publicMenuNotFound } = useApp();
+  const { loggedIn, isAdmin, currentView, visualConfig, publicView, planStatus, isDemoMode, workspaceReady, authLoading, publicMenuNotFound, publicMenuError, retryPublicMenu } = useApp();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const goLogoHome = useLogoHome();
 
@@ -103,6 +105,10 @@ export default function App() {
     // different (stale/cached) menu before the correct one appears.
     if (!workspaceReady) {
       return <LoadingScreen />;
+    }
+    // Couldn't load it (connection/server): never say it doesn't exist.
+    if (publicMenuError) {
+      return <MenuLoadErrorPage onRetry={retryPublicMenu} />;
     }
     // The ?menu=<slug> link didn't match any restaurant — show an error
     // screen instead of an empty/blank cardápio.

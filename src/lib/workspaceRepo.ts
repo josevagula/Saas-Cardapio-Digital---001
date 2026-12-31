@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { fetchAllPages, syncChangedRows } from './syncHelpers';
+import { fetchPublicMenuRows } from './publicMenuLoad';
 import type {
   Category,
   Product,
@@ -474,48 +475,23 @@ export const syncCustomers = (userId: string, changed: CustomerInfo[]) =>
 // branding, catalog and active coupons, without requiring the viewer to be
 // signed in — this is what lets a real customer open the link on their own
 // phone and see that specific restaurant, not whatever's cached locally.
-export async function fetchPublicMenuBySlug(slug: string): Promise<{
+// Returns null only when the slug doesn't exist; throws when it couldn't be
+// read (see fetchPublicMenuRows).
+export async function fetchPublicMenuBySlug(slug: string, signal: AbortSignal): Promise<{
   ownerId: string;
   visualConfig: VisualConfig;
   categories: Category[];
   products: Product[];
   coupons: Coupon[];
 } | null> {
-  const { data: configRow, error: configError } = await supabase
-    .from('visual_configs')
-    .select('*')
-    .eq('menu_slug', slug)
-    .maybeSingle();
-
-  if (configError) {
-    console.error('Failed to resolve public menu by slug:', configError.message);
-    return null;
-  }
-  if (!configRow) return null;
-
-  const userId = configRow.user_id as string;
-  const [categoriesRes, productsRes, couponsRes] = await Promise.all([
-    supabase.from('categories').select('*').eq('user_id', userId),
-    // Real ordering is per-category (category_display_order) and applied
-    // client-side wherever products are filtered down to one category — a
-    // flat cross-category order-by can't reflect that. This just keeps the
-    // base fetch stable/insertion-ordered.
-    // Trashed products never reach the public menu (RLS hides them from
-    // anon too, but the owner previewing their own link reads as owner).
-    supabase.from('products').select('*').eq('user_id', userId).is('deleted_at', null).order('created_at', { ascending: true }),
-    supabase.from('coupons').select('*').eq('user_id', userId).eq('active', true)
-  ]);
-
-  if (categoriesRes.error) console.error('Failed to load public menu categories:', categoriesRes.error.message);
-  if (productsRes.error) console.error('Failed to load public menu products:', productsRes.error.message);
-  if (couponsRes.error) console.error('Failed to load public menu coupons:', couponsRes.error.message);
-
+  const rows = await fetchPublicMenuRows(supabase, slug, signal);
+  if (!rows) return null;
   return {
-    ownerId: userId,
-    visualConfig: rowToVisualConfig(configRow),
-    categories: (categoriesRes.data || []).map(rowToCategory),
-    products: (productsRes.data || []).map(rowToProduct),
-    coupons: (couponsRes.data || []).map(rowToCoupon)
+    ownerId: rows.config.user_id as string,
+    visualConfig: rowToVisualConfig(rows.config),
+    categories: rows.categories.map(rowToCategory),
+    products: rows.products.map(rowToProduct),
+    coupons: rows.coupons.map(rowToCoupon)
   };
 }
 
