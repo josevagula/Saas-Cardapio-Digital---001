@@ -150,7 +150,13 @@ export async function saveCustomersAdopting<T extends CustomerIdentity>(
       toSave.push(item);
     }
   }
-  await syncChangedRows(client, 'customers', userId, toSave.map(toRow), 'id', 'id', []);
+  // A blank e-mail on screen only means this session never saw one: the customer
+  // may have given it in an order since. Those rows go without the column (in
+  // their own request, as one request has a single set of columns), so the
+  // database keeps what it has; a new row is born with null.
+  const rows = toSave.map(toRow);
+  await syncChangedRows(client, 'customers', userId, rows.filter(r => r.email), 'id', 'id', []);
+  await syncChangedRows(client, 'customers', userId, rows.filter(r => !r.email).map(({ email, ...rest }) => rest), 'id', 'id', []);
   adopted.forEach(([localId, existing]) => onAdopt(localId, existing));
 }
 

@@ -256,7 +256,7 @@ export default function CustomersLoyalty() {
 
                           <td className="py-4 px-6">
                             <p className="text-slate-200 font-semibold font-mono text-xs">{cust.phone}</p>
-                            <p className="text-[11px] text-[#A8A29A]">{cust.email}</p>
+                            {cust.email && <p className="text-[11px] text-[#A8A29A]">{cust.email}</p>}
                           </td>
 
                           <td className="py-4 px-6">

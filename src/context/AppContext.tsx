@@ -45,6 +45,7 @@ import {
 } from '../lib/workspaceRepo';
 import { supabase } from '../lib/supabase';
 import { loadWithRetry } from '../lib/publicMenuLoad';
+import { claimMenuSlug, type MenuSlugResult } from '../lib/menuSlug';
 import { subscribeWithCard, cancelSubscription, type CardPaymentInput } from '../lib/billing';
 import { abandonPendingSaves, retryUntilSuccess, getSyncPendingCount } from '../lib/retry';
 import { createAccountGate, closeGate, openGate, isCurrentLoad, type AccountGate } from '../lib/accountGate';
@@ -118,6 +119,9 @@ const PATH_TO_PUBLIC_VIEW: Record<string, string> = Object.fromEntries(
 interface AppContextType {
   visualConfig: VisualConfig;
   setVisualConfig: React.Dispatch<React.SetStateAction<VisualConfig>>;
+  // The only way to change the public menu link: it goes on screen (and into
+  // the automatic save) only after the database confirmed it is free.
+  saveMenuSlug: (slug: string) => Promise<MenuSlugResult>;
   categories: Category[];
   setCategories: React.Dispatch<React.SetStateAction<Category[]>>;
   products: Product[];
@@ -394,6 +398,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCurrentView('home');
     if (sessionEnded) setPublicView('login');
   };
+
+  const saveMenuSlug = async (slug: string): Promise<MenuSlugResult> => {
+    const gate = syncGateRef.current;
+    if (!userId || gate.openFor !== userId || isDemoMode || publicMenuSlug) return 'failed';
+    const epoch = gate.epoch;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const result = await claimMenuSlug(supabase, userId, slug, controller.signal);
+      // Another account or the Demonstração took over meanwhile.
+      if (!isCurrentLoad(gate, epoch)) return 'failed';
+      if (result === 'saved') setVisualConfig(prev => ({ ...prev, menuSlug: slug }));
+      return result;
+    } catch (err) {
+      console.error('Falha ao salvar o link do cardápio:', err);
+      return 'failed';
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   // The exact Order objects last confirmed saved in Supabase, by id. The
   // orders sync effect upserts only orders whose object differs from this
   // (i.e. changed locally since) instead of the whole history: each order's
@@ -1124,7 +1149,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           id: newCustomerId(),
           name: customer.name,
           phone: customer.phone,
-          email: customer.email || `${customer.name.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,
+          email: customer.email || '',
           address: customer.address || "",
           loyaltyPoints: 0,
           orderCount: 0,
@@ -1409,7 +1434,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         id: newCustomerId(),
         name: order.customerName,
         phone: order.customerPhone,
-        email: order.customerEmail || `${order.customerName.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,
+        email: order.customerEmail || '',
         address: order.customerAddress || "",
         loyaltyPoints: pointsToCredit,
         orderCount: 1,
@@ -1699,7 +1724,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           id: newCustomerId(),
           name: updated.customerName,
           phone: updated.customerPhone,
-          email: updated.customerEmail || `${updated.customerName.toLowerCase().replace(/\s+/g, '')}@exemplo.com`,
+          email: updated.customerEmail || '',
           address: updated.customerAddress || '',
           loyaltyPoints: 0,
           orderCount: 0,
@@ -1869,6 +1894,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider value={{
       visualConfig,
       setVisualConfig,
+      saveMenuSlug,
       categories,
       setCategories,
       products,

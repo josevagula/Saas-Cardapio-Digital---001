@@ -115,7 +115,7 @@ const orderToRow = (o: Order, userId: string) => ({
   user_id: userId,
   customer_name: o.customerName,
   customer_phone: o.customerPhone,
-  customer_email: o.customerEmail ?? null,
+  customer_email: o.customerEmail || null,
   customer_address: o.customerAddress ?? null,
   items: stripOrderItemPhotos(o.items),
   status: o.status,

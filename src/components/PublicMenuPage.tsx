@@ -45,6 +45,7 @@ import { SushiRollIcon, SUSHIOS_LOGO_DATA_URL } from './SushiIcons';
 import ComboBuilderModal from './ComboBuilderModal';
 import HalfAndHalfModal from './HalfAndHalfModal';
 import { checkIsStoreOpen, willOpenLaterToday } from '../utils/storeStatus';
+import { useWorkingImage } from '../hooks/useWorkingImage';
 
 export default function PublicMenuPage() {
   const { 
@@ -86,6 +87,10 @@ export default function PublicMenuPage() {
       favicon.href = SUSHIOS_LOGO_DATA_URL;
     };
   }, [visualConfig.logoUrl]);
+
+  const logo = useWorkingImage(visualConfig.logoUrl);
+  const banner = useWorkingImage(visualConfig.bannerUrl);
+  const storeInitial = Array.from((visualConfig.establishmentName || '').trim())[0];
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -568,11 +573,21 @@ export default function PublicMenuPage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
-          <img
-            src={visualConfig.logoUrl}
-            alt={visualConfig.establishmentName}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border shrink-0 ${t('border-[#262626]', 'border-[#EADFD8]')}`}
-          />
+          {logo.show ? (
+            <img
+              src={logo.src}
+              onError={logo.onError}
+              alt={visualConfig.establishmentName}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border shrink-0 ${t('border-[#262626]', 'border-[#EADFD8]')}`}
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border shrink-0 flex items-center justify-center font-display font-black text-base uppercase ${t('border-[#262626] bg-[#181512] text-white', 'border-[#EADFD8] bg-[#F5EDE7] text-[#1C120E]')}`}
+            >
+              {storeInitial || <Utensils className="w-4 h-4" />}
+            </div>
+          )}
           <div className="min-w-0 leading-tight">
             <p className={`font-display font-black text-sm sm:text-base tracking-tight uppercase truncate ${t('text-white', 'text-[#1C120E]')}`}>
               {visualConfig.establishmentName}
@@ -719,12 +734,19 @@ export default function PublicMenuPage() {
               "claro" never washes the banner image out white. */}
           <div className="relative rounded-3xl overflow-hidden border border-[#262626] bg-[#0A0A0A] shadow-2xl min-h-[220px] sm:min-h-[250px] flex flex-col justify-between p-5 sm:p-7">
             <div className="absolute inset-0 z-0">
-              <img
-                src={visualConfig.bannerUrl}
-                alt={visualConfig.establishmentName}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-[#0A0A0A]/85"></div>
+              {banner.show ? (
+                <>
+                  <img
+                    src={banner.src}
+                    onError={banner.onError}
+                    alt={visualConfig.establishmentName}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-[#0A0A0A]/85"></div>
+                </>
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#1F1A16] to-[#0F0D0B]"></div>
+              )}
             </div>
 
             <div className="relative z-10 flex items-start justify-between gap-4">

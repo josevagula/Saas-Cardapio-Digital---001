@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { compressImage } from '../utils/imageUtils';
 import { safeNumber, formatCurrency, getUnitPrice, getStrikePrice } from '../utils/formatters';
@@ -36,9 +36,10 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { checkIsStoreOpen } from '../utils/storeStatus';
+import { cleanMenuSlugInput, normalizeMenuSlug, suggestMenuSlug } from '../lib/menuSlug';
 
 export default function VisualCustomizer() {
-  const { visualConfig, setVisualConfig, currentPlan, categories, products, isDemoMode } = useApp();
+  const { visualConfig, setVisualConfig, saveMenuSlug, currentPlan, categories, products, isDemoMode } = useApp();
 
   const [establishmentName, setEstablishmentName] = useState(visualConfig.establishmentName);
   const [menuDescription, setMenuDescription] = useState(visualConfig.menuDescription || '');
@@ -53,7 +54,16 @@ export default function VisualCustomizer() {
   const [themeMode, setThemeMode] = useState(visualConfig.themeMode);
   const [logoUrl, setLogoUrl] = useState(visualConfig.logoUrl);
   const [bannerUrl, setBannerUrl] = useState(visualConfig.bannerUrl);
-  const [menuSlug, setMenuSlug] = useState(visualConfig.menuSlug || 'delivery-sushi');
+  const [menuSlug, setMenuSlug] = useState(visualConfig.menuSlug);
+  const [linkError, setLinkError] = useState('');
+  const [isSavingLink, setIsSavingLink] = useState(false);
+  const linkInputRef = useRef<HTMLInputElement>(null);
+  // Copiar, Testar and "Ativo" are about the saved link, never about text
+  // still being typed.
+  const savedSlug = visualConfig.menuSlug;
+  const isLinkSaved = savedSlug !== '' && menuSlug === savedSlug;
+  const menuUrl = `${window.location.origin}${window.location.pathname}?menu=${savedSlug}`;
+  const suggestedSlug = suggestMenuSlug(establishmentName || '');
   const [categoryStyle, setCategoryStyle] = useState<'default' | 'komy'>(visualConfig.categoryStyle || 'default');
   const [previewActiveCategoryId, setPreviewActiveCategoryId] = useState<string>(categories[0]?.id || 'all');
 
@@ -149,18 +159,33 @@ export default function VisualCustomizer() {
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleCopyLink = () => {
-    const formattedSlug = menuSlug.toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-');
-    const url = `${window.location.origin}${window.location.pathname}?menu=${formattedSlug || 'delivery-sushi'}`;
-    navigator.clipboard.writeText(url);
+    if (!isLinkSaved) return;
+    navigator.clipboard.writeText(menuUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  // The link is saved apart from the rest: a missing or refused one never
+  // holds back the other changes, and the previous link keeps working.
+  const saveLink = async (): Promise<string> => {
+    if (isLinkSaved) return '';
+    const stillValid = savedSlug ? ` O link atual (?menu=${savedSlug}) continua valendo.` : '';
+    const slug = normalizeMenuSlug(menuSlug);
+    if (!slug) return `Escreva o link do cardápio, só com letras e números. Exemplo: ${suggestedSlug || 'nome-da-sua-loja'}.${stillValid}`;
+    const result = slug === savedSlug ? 'saved' : await saveMenuSlug(slug);
+    if (result === 'saved') {
+      setMenuSlug(slug);
+      return '';
+    }
+    return result === 'taken'
+      ? `O link "${slug}" já é usado por outro restaurante. Escolha outro.${stillValid}`
+      : `Não foi possível salvar o link agora. Confira a internet e salve de novo.${stillValid}`;
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isDemoMode) return;
+    if (isDemoMode || isSavingLink) return;
     try {
-      const formattedSlug = menuSlug.toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-');
       // Merges onto prev instead of replacing the whole object — this form
       // never touches loyaltyConfig/printingConfig/autoKitConfig, and a
       // plain object literal here would silently wipe them (e.g. undoing a
@@ -182,7 +207,6 @@ export default function VisualCustomizer() {
         themeMode: themeMode || 'dark',
         logoUrl: logoUrl || '',
         bannerUrl: bannerUrl || '',
-        menuSlug: formattedSlug || 'delivery-sushi',
         categoryStyle,
         openingTime,
         closingTime,
@@ -191,10 +215,21 @@ export default function VisualCustomizer() {
         autoStatusByTime: true,
         isStoreOpenManual
       }));
+      setSaveSuccess(false);
+      setLinkError('');
+      setIsSavingLink(true);
+      const problem = await saveLink();
+      setLinkError(problem);
+      if (problem) {
+        linkInputRef.current?.focus();
+        return;
+      }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err) {
       console.error('Erro ao salvar configurações visuais:', err);
+    } finally {
+      setIsSavingLink(false);
     }
   };
 
@@ -225,10 +260,11 @@ export default function VisualCustomizer() {
             {!isDemoMode && (
               <button
                 type="submit"
+                disabled={isSavingLink}
                 className="px-5 py-2.5 btn-sushi-primary text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer w-full sm:w-auto flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4" />
-                <span>Salvar Alterações</span>
+                <span>{isSavingLink ? 'Salvando...' : 'Salvar Alterações'}</span>
               </button>
             )}
           </div>
@@ -241,13 +277,17 @@ export default function VisualCustomizer() {
                 <span className="text-xs font-bold text-[#F5F0EA] flex items-center gap-1.5 uppercase tracking-wider">
                   <Globe className="w-4 h-4 text-[#FB923C]" /> Link do Cardápio Online
                 </span>
-                <span className="text-[10px] bg-[#1F1209] text-[#FB923C] border border-[#4A2A10] px-2 py-0.5 rounded-full font-bold font-mono">
-                  Ativo
+                <span className={`text-[10px] border px-2 py-0.5 rounded-full font-bold font-mono shrink-0 ${
+                  isLinkSaved ? 'bg-[#1F1209] text-[#FB923C] border-[#4A2A10]' : 'bg-[#0C0A08] text-[#A8A29A] border-[#2A211A]'
+                }`}>
+                  {isLinkSaved ? 'Ativo' : savedSlug || menuSlug ? 'Não salvo' : 'Falta definir'}
                 </span>
               </div>
 
               <p className="text-xs text-[#A8A29A] leading-relaxed">
-                O seu cardápio está online e pode ser acessado de qualquer lugar. Altere a parte final abaixo para personalizar o seu link exclusivo.
+                {savedSlug
+                  ? 'O seu cardápio está online e pode ser acessado de qualquer lugar. Altere a parte final abaixo para personalizar o seu link exclusivo.'
+                  : 'Seu cardápio ainda não tem link. Escreva abaixo como ele vai terminar e toque em Salvar Alterações.'}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-2">
@@ -256,9 +296,13 @@ export default function VisualCustomizer() {
                     ?menu=
                   </span>
                   <input
+                    ref={linkInputRef}
                     type="text"
                     value={menuSlug}
-                    onChange={(e) => setMenuSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-'))}
+                    onChange={(e) => { setMenuSlug(cleanMenuSlugInput(e.target.value)); setLinkError(''); }}
+                    aria-label="Final do link do cardápio"
+                    aria-invalid={linkError !== ''}
+                    aria-describedby="menu-link-status"
                     placeholder="link-do-cardapio"
                     className="w-full px-3 py-2 text-xs font-mono font-bold text-white bg-transparent focus:outline-none"
                     title="Altere esta parte para mudar o link do seu cardápio"
@@ -269,7 +313,8 @@ export default function VisualCustomizer() {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+                    disabled={!isLinkSaved}
+                    className={`disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
                       copied
                         ? 'bg-[#1F1209] text-[#FB923C] border-[#4A2A10]'
                         : 'bg-[#141210] text-slate-300 border-[#2A211A] hover:bg-[#181512]'
@@ -280,16 +325,30 @@ export default function VisualCustomizer() {
                   </button>
 
                   <a
-                    href={`${window.location.origin}${window.location.pathname}?menu=${menuSlug}`}
+                    href={isLinkSaved ? menuUrl : undefined}
+                    aria-disabled={!isLinkSaved}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3.5 py-2 btn-sushi-primary text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 shadow-xs"
+                    className="aria-disabled:opacity-40 aria-disabled:pointer-events-none px-3.5 py-2 btn-sushi-primary text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 shadow-xs"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Testar</span>
                   </a>
                 </div>
               </div>
+
+              {!savedSlug && !menuSlug && suggestedSlug && (
+                <button
+                  type="button"
+                  onClick={() => { setMenuSlug(suggestedSlug); setLinkError(''); }}
+                  className="text-xs font-bold text-[#FB923C] hover:underline cursor-pointer text-left break-all"
+                >
+                  Usar "{suggestedSlug}"
+                </button>
+              )}
+              <p id="menu-link-status" role="status" className={`text-xs leading-relaxed ${linkError ? 'text-red-400 font-semibold' : 'text-[#A8A29A]'}`}>
+                {linkError || (!isLinkSaved && menuSlug ? 'Salve as alterações para ativar este link.' : '')}
+              </p>
             </div>
           )}
 
@@ -736,13 +795,16 @@ export default function VisualCustomizer() {
                   <Check className="w-4 h-4" />
                   <span>Identidade Visual e Horário salvos com sucesso!</span>
                 </div>
+              ) : linkError ? (
+                <p className="text-xs font-semibold text-red-400">O link do cardápio não foi salvo. Veja o aviso no campo do link.</p>
               ) : <div />}
               <button
                 type="submit"
+                disabled={isSavingLink}
                 className="w-full sm:w-auto px-6 py-3 btn-sushi-primary text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4" />
-                <span>Salvar Alterações</span>
+                <span>{isSavingLink ? 'Salvando...' : 'Salvar Alterações'}</span>
               </button>
             </div>
           )}

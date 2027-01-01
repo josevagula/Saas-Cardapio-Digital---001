@@ -59,7 +59,8 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
     { id: 'tutorials', label: 'Vídeos Tutoriais', icon: PlayCircle },
   ];
 
-  const activeSlug = visualConfig.menuSlug || 'delivery-sushi';
+  // Only the saved link: without one there is nothing to copy or test yet.
+  const activeSlug = visualConfig.menuSlug;
   const supportWhatsappUrl = 'https://wa.me/5543996787495?text=' + encodeURIComponent('Olá! Preciso de ajuda com o Zushy.');
 
   const handleNavClick = (viewId: string) => {
@@ -164,6 +165,20 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
               <p className="text-[11px] text-[#8A837A] leading-relaxed">
                 Disponível só depois de criar sua conta — na demonstração, o link real ainda não existe. Use "Visualizar Cardápio" acima para ver a prévia com estes produtos.
               </p>
+            </div>
+          ) : !activeSlug ? (
+            <div className="bg-[#181512] rounded-xl p-3 border border-[#2A211A] space-y-2">
+              <span className="text-[10px] font-mono font-bold text-[#A8A29A] uppercase tracking-wider">Link do Cardápio</span>
+              <p className="text-[11px] text-[#A8A29A] leading-relaxed">
+                Falta definir o link. Sem ele, seus clientes não conseguem abrir o cardápio.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleNavClick('customizer')}
+                className="w-full py-2 rounded-lg text-[11px] font-bold bg-gradient-to-r from-[#C2410C] to-[#F97316] text-white hover:opacity-90 transition-all shadow-sm cursor-pointer"
+              >
+                Definir em Personalização
+              </button>
             </div>
           ) : (
             <div className="bg-[#181512] rounded-xl p-3 border border-[#2A211A] space-y-2">
