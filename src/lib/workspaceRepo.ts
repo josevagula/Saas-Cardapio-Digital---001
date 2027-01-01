@@ -216,6 +216,9 @@ const rowToCustomer = (r: any): CustomerInfo => ({
   isSushiLoversSub: r.is_sushi_lovers_sub ?? undefined
 });
 
+// menu_slug is left out on purpose: only claimMenuSlug (menuSlug.ts) writes it.
+// This save carries whatever the screen had, so arriving late, or from another
+// tab still open, it used to put an old or empty link back.
 const visualConfigToRow = (v: VisualConfig, userId: string) => ({
   user_id: userId,
   logo_url: v.logoUrl,
@@ -231,7 +234,6 @@ const visualConfigToRow = (v: VisualConfig, userId: string) => ({
   pix_payee_name: v.pixPayeeName ?? null,
   pix_key: v.pixKey ?? null,
   delivery_fee: v.deliveryFee,
-  menu_slug: v.menuSlug || null,
   category_style: v.categoryStyle || null,
   opening_time: v.openingTime ?? null,
   closing_time: v.closingTime ?? null,

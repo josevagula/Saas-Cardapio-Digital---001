@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import PlanRenewalOverlay from './PlanRenewalOverlay';
 import { useAuth } from '../context/AuthContext';
 import { useSyncPending } from '../lib/retry';
+import { publicMenuUrl } from '../lib/menuSlug';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -33,7 +34,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) {
-  const { currentView, setCurrentView, visualConfig, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode, customPlanPrice, ordersCatchup } = useApp();
+  const { currentView, setCurrentView, visualConfig, menuLinkUnconfirmed, currentPlan, planStatus, cancelPlan, subscriptionStatusRaw, subscriptionPeriodEnd, setIsAdmin, setLoggedIn, isDemoMode, customPlanPrice, ordersCatchup } = useApp();
   // Cortesia account with a custom price (Komy Sushi): may pay voluntarily.
   const [payPlanOpen, setPayPlanOpen] = useState(false);
   const customPriceLabel = customPlanPrice
@@ -166,18 +167,20 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
                 Disponível só depois de criar sua conta — na demonstração, o link real ainda não existe. Use "Visualizar Cardápio" acima para ver a prévia com estes produtos.
               </p>
             </div>
-          ) : !activeSlug ? (
+          ) : !activeSlug || menuLinkUnconfirmed ? (
             <div className="bg-[#181512] rounded-xl p-3 border border-[#2A211A] space-y-2">
               <span className="text-[10px] font-mono font-bold text-[#A8A29A] uppercase tracking-wider">Link do Cardápio</span>
               <p className="text-[11px] text-[#A8A29A] leading-relaxed">
-                Falta definir o link. Sem ele, seus clientes não conseguem abrir o cardápio.
+                {menuLinkUnconfirmed
+                  ? 'Não deu para confirmar qual link está valendo. Salve o link de novo ou recarregue a página.'
+                  : 'Falta definir o link. Sem ele, seus clientes não conseguem abrir o cardápio.'}
               </p>
               <button
                 type="button"
                 onClick={() => handleNavClick('customizer')}
                 className="w-full py-2 rounded-lg text-[11px] font-bold bg-gradient-to-r from-[#C2410C] to-[#F97316] text-white hover:opacity-90 transition-all shadow-sm cursor-pointer"
               >
-                Definir em Personalização
+                {menuLinkUnconfirmed ? 'Abrir Personalização' : 'Definir em Personalização'}
               </button>
             </div>
           ) : (
@@ -193,8 +196,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
                 <button
                   type="button"
                   onClick={() => {
-                    const url = `${window.location.origin}${window.location.pathname}?menu=${activeSlug}`;
-                    navigator.clipboard.writeText(url);
+                    navigator.clipboard.writeText(publicMenuUrl(activeSlug));
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
@@ -208,7 +210,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
                   <span>{copied ? 'Copiado!' : 'Copiar'}</span>
                 </button>
                 <a
-                  href={`${window.location.origin}${window.location.pathname}?menu=${activeSlug}`}
+                  href={publicMenuUrl(activeSlug)}
                   target="_blank"
                   rel="noreferrer"
                   className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-gradient-to-r from-[#C2410C] to-[#F97316] text-white hover:opacity-90 transition-all shadow-sm cursor-pointer"

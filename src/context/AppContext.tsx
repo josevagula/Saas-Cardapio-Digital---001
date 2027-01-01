@@ -119,9 +119,12 @@ const PATH_TO_PUBLIC_VIEW: Record<string, string> = Object.fromEntries(
 interface AppContextType {
   visualConfig: VisualConfig;
   setVisualConfig: React.Dispatch<React.SetStateAction<VisualConfig>>;
-  // The only way to change the public menu link: it goes on screen (and into
-  // the automatic save) only after the database confirmed it is free.
+  // The only way to change the public menu link (the automatic save leaves it
+  // out): it goes on screen only after the database confirmed it.
   saveMenuSlug: (slug: string) => Promise<MenuSlugResult>;
+  // True after a link save whose outcome couldn't be checked: the link on
+  // screen may no longer be the one that works.
+  menuLinkUnconfirmed: boolean;
   categories: Category[];
   setCategories: React.Dispatch<React.SetStateAction<Category[]>>;
   products: Product[];
@@ -399,21 +402,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (sessionEnded) setPublicView('login');
   };
 
+  const [menuLinkUnconfirmed, setMenuLinkUnconfirmed] = useState(false);
   const saveMenuSlug = async (slug: string): Promise<MenuSlugResult> => {
     const gate = syncGateRef.current;
-    if (!userId || gate.openFor !== userId || isDemoMode || publicMenuSlug) return 'failed';
+    if (!userId || gate.openFor !== userId || isDemoMode || publicMenuSlug) return { status: 'failed' };
     const epoch = gate.epoch;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const result = await claimMenuSlug(supabase, userId, slug, controller.signal);
       // Another account or the Demonstração took over meanwhile.
-      if (!isCurrentLoad(gate, epoch)) return 'failed';
-      if (result === 'saved') setVisualConfig(prev => ({ ...prev, menuSlug: slug }));
+      if (!isCurrentLoad(gate, epoch)) return { status: 'failed' };
+      const inDatabase = result.status === 'saved' ? slug : result.status === 'failed' ? result.current : undefined;
+      if (inDatabase !== undefined) {
+        setVisualConfig(prev => ({ ...prev, menuSlug: inDatabase }));
+        setMenuLinkUnconfirmed(false);
+      } else if (result.status === 'unconfirmed') {
+        setMenuLinkUnconfirmed(true);
+      }
       return result;
     } catch (err) {
       console.error('Falha ao salvar o link do cardápio:', err);
-      return 'failed';
+      if (isCurrentLoad(gate, epoch)) setMenuLinkUnconfirmed(true);
+      return { status: 'unconfirmed' };
     } finally {
       clearTimeout(timer);
     }
@@ -537,6 +548,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (!isCurrentLoad(syncGateRef.current, epoch)) return;
           setRedeemedByPhone(redeemed);
           setVisualConfig(data.visualConfig ?? BLANK_VISUAL_CONFIG);
+          setMenuLinkUnconfirmed(false);
           setCategories(data.categories);
           const activeProducts = data.products.filter(p => !p.deletedAt);
           syncedProductsRef.current = new Map(activeProducts.map(p => [p.id, p]));
@@ -1895,6 +1907,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       visualConfig,
       setVisualConfig,
       saveMenuSlug,
+      menuLinkUnconfirmed,
       categories,
       setCategories,
       products,

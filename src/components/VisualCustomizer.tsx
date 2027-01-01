@@ -36,10 +36,10 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { checkIsStoreOpen } from '../utils/storeStatus';
-import { cleanMenuSlugInput, normalizeMenuSlug, suggestMenuSlug } from '../lib/menuSlug';
+import { cleanMenuSlugInput, normalizeMenuSlug, publicMenuUrl, suggestMenuSlug, type MenuSlugResult } from '../lib/menuSlug';
 
 export default function VisualCustomizer() {
-  const { visualConfig, setVisualConfig, saveMenuSlug, currentPlan, categories, products, isDemoMode } = useApp();
+  const { visualConfig, setVisualConfig, saveMenuSlug, menuLinkUnconfirmed, currentPlan, categories, products, isDemoMode } = useApp();
 
   const [establishmentName, setEstablishmentName] = useState(visualConfig.establishmentName);
   const [menuDescription, setMenuDescription] = useState(visualConfig.menuDescription || '');
@@ -61,8 +61,8 @@ export default function VisualCustomizer() {
   // Copiar, Testar and "Ativo" are about the saved link, never about text
   // still being typed.
   const savedSlug = visualConfig.menuSlug;
-  const isLinkSaved = savedSlug !== '' && menuSlug === savedSlug;
-  const menuUrl = `${window.location.origin}${window.location.pathname}?menu=${savedSlug}`;
+  const isLinkSaved = !menuLinkUnconfirmed && savedSlug !== '' && menuSlug === savedSlug;
+  const menuUrl = publicMenuUrl(savedSlug);
   const suggestedSlug = suggestMenuSlug(establishmentName || '');
   const [categoryStyle, setCategoryStyle] = useState<'default' | 'komy'>(visualConfig.categoryStyle || 'default');
   const [previewActiveCategoryId, setPreviewActiveCategoryId] = useState<string>(categories[0]?.id || 'all');
@@ -169,17 +169,22 @@ export default function VisualCustomizer() {
   // holds back the other changes, and the previous link keeps working.
   const saveLink = async (): Promise<string> => {
     if (isLinkSaved) return '';
-    const stillValid = savedSlug ? ` O link atual (?menu=${savedSlug}) continua valendo.` : '';
+    const keeps = (current: string) => (current ? ` O link atual (?menu=${current}) continua valendo.` : '');
+    const stillValid = menuLinkUnconfirmed ? '' : keeps(savedSlug);
     const slug = normalizeMenuSlug(menuSlug);
     if (!slug) return `Escreva o link do cardápio, só com letras e números. Exemplo: ${suggestedSlug || 'nome-da-sua-loja'}.${stillValid}`;
-    const result = slug === savedSlug ? 'saved' : await saveMenuSlug(slug);
-    if (result === 'saved') {
-      setMenuSlug(slug);
-      return '';
+    const result: MenuSlugResult = slug === savedSlug && !menuLinkUnconfirmed ? { status: 'saved' } : await saveMenuSlug(slug);
+    switch (result.status) {
+      case 'saved':
+        setMenuSlug(slug);
+        return '';
+      case 'taken':
+        return `O link "${slug}" já é usado por outro restaurante. Escolha outro.${stillValid}`;
+      case 'unconfirmed':
+        return 'Não deu para confirmar se o link foi salvo. Confira a internet e salve de novo antes de divulgar o link.';
+      case 'failed':
+        return `Não foi possível salvar o link agora. Confira a internet e salve de novo.${result.current === undefined ? stillValid : keeps(result.current)}`;
     }
-    return result === 'taken'
-      ? `O link "${slug}" já é usado por outro restaurante. Escolha outro.${stillValid}`
-      : `Não foi possível salvar o link agora. Confira a internet e salve de novo.${stillValid}`;
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -280,12 +285,14 @@ export default function VisualCustomizer() {
                 <span className={`text-[10px] border px-2 py-0.5 rounded-full font-bold font-mono shrink-0 ${
                   isLinkSaved ? 'bg-[#1F1209] text-[#FB923C] border-[#4A2A10]' : 'bg-[#0C0A08] text-[#A8A29A] border-[#2A211A]'
                 }`}>
-                  {isLinkSaved ? 'Ativo' : savedSlug || menuSlug ? 'Não salvo' : 'Falta definir'}
+                  {isLinkSaved ? 'Ativo' : menuLinkUnconfirmed ? 'Não confirmado' : savedSlug || menuSlug ? 'Não salvo' : 'Falta definir'}
                 </span>
               </div>
 
               <p className="text-xs text-[#A8A29A] leading-relaxed">
-                {savedSlug
+                {menuLinkUnconfirmed
+                  ? 'Não sabemos ainda qual link está valendo. Toque em Salvar Alterações para conferir.'
+                  : savedSlug
                   ? 'O seu cardápio está online e pode ser acessado de qualquer lugar. Altere a parte final abaixo para personalizar o seu link exclusivo.'
                   : 'Seu cardápio ainda não tem link. Escreva abaixo como ele vai terminar e toque em Salvar Alterações.'}
               </p>
@@ -796,7 +803,7 @@ export default function VisualCustomizer() {
                   <span>Identidade Visual e Horário salvos com sucesso!</span>
                 </div>
               ) : linkError ? (
-                <p className="text-xs font-semibold text-red-400">O link do cardápio não foi salvo. Veja o aviso no campo do link.</p>
+                <p className="text-xs font-semibold text-red-400">Confira o link do cardápio: veja o aviso no campo do link.</p>
               ) : <div />}
               <button
                 type="submit"
