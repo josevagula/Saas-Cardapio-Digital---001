@@ -12,6 +12,7 @@ import {
   TrendingUp,
   BarChart3,
   Printer,
+  Sparkles,
   Palette,
   LogOut,
   ArrowLeft,
@@ -57,6 +58,7 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
     { id: 'analytics_advanced', label: 'Analytics Avançado', icon: BarChart3 },
     { id: 'printing', label: 'Impressão', icon: Printer },
     { id: 'customizer', label: 'Personalização', icon: Palette },
+    { id: 'ai_assistant', label: 'Sushi AI Studio', icon: Sparkles, highlight: true },
     { id: 'tutorials', label: 'Vídeos Tutoriais', icon: PlayCircle },
   ];
 
@@ -131,6 +133,8 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
               <div className="flex items-center gap-2.5">
                 <Icon className={`w-4 h-4 shrink-0 transition-colors ${
                   isActive ? 'text-[#F97316]' : 'text-[#A8A29A] group-hover:text-[#F5F0EA]'
+                } ${
+                  item.highlight && !isActive ? 'text-[#FB923C]' : ''
                 }`} />
                 <span>{item.label}</span>
               </div>
@@ -139,6 +143,10 @@ export default function Sidebar({ isMobile, onCloseMobile }: SidebarProps = {}) 
                 <span className="text-[9px] font-mono border border-[#4A2A10] text-[#FB923C] bg-[#1F1209] px-1.5 py-0.5 rounded-full font-bold">
                   {item.badge}
                 </span>
+              )}
+
+              {item.highlight && !isActive && (
+                <span className="w-2 h-2 rounded-full bg-[#F97316] absolute right-3 top-3.5 animate-pulse shadow-xs shadow-orange-500"></span>
               )}
             </button>
           );

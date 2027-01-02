@@ -16,7 +16,7 @@ import { useLogoHome } from './hooks/useLogoHome';
 // Every one of these used to be a plain import, so visiting any single
 // screen (even the public cardápio a customer opens on their phone) pulled
 // down the whole app in one ~1.2MB bundle — the admin dashboard's charts,
-// billing screens, and the landing page's animation library included.
+// billing/AI screens, and the landing page's animation library included.
 // Lazy-loading splits each into its own chunk that only loads when that
 // screen is actually shown.
 const DashboardOverview = lazy(() => import('./components/DashboardOverview'));
@@ -27,6 +27,7 @@ const FinancialManager = lazy(() => import('./components/FinancialManager'));
 const MercadosManager = lazy(() => import('./components/MercadosManager'));
 const AdvancedAnalytics = lazy(() => import('./components/analytics/AdvancedAnalytics'));
 const PrintingManager = lazy(() => import('./components/PrintingManager'));
+const AISmartAssistant = lazy(() => import('./components/AISmartAssistant'));
 const TutorialVideos = lazy(() => import('./components/TutorialVideos'));
 const VisualCustomizer = lazy(() => import('./components/VisualCustomizer'));
 const PublicMenuPage = lazy(() => import('./components/PublicMenuPage'));
@@ -212,6 +213,7 @@ export default function App() {
               {currentView === 'analytics_advanced' && <AdvancedAnalytics />}
               {currentView === 'printing' && <PrintingManager />}
               {currentView === 'tutorials' && <TutorialVideos />}
+              {currentView === 'ai_assistant' && <AISmartAssistant />}
               {currentView === 'customizer' && <VisualCustomizer />}
             </Suspense>
           </main>
